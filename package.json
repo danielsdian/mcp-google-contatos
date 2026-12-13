@@ -1,0 +1,22 @@
+{
+  "name": "@mcp-imobiliarias/google-contatos",
+  "version": "0.0.0",
+  "description": "Conector MCP somente leitura para o Google Contatos (People API)",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "mcp-google-contatos": "dist/index.js",
+    "mcp-google-contatos-auth": "dist/auth.js"
+  },
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "auth": "node dist/auth.js"
+  },
+  "dependencies": {
+    "@mcp-imobiliarias/core": "0.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+import { describe, expect, it } from "vitest";
+import { loadGoogleConfig } from "../src/config.js";
+
+describe("Google", () => {
+  it("exige as três variáveis", () => {
+    expect(loadGoogleConfig({ GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" })).toMatchObject({
+      clientId: "i",
+      clientSecret: "s",
+      refreshToken: "r",
+    });
+    expect(() => loadGoogleConfig({ GOOGLE_CLIENT_ID: "x" })).toThrow("GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN");
+  });
+});
+
+describe("GOOGLE_CONTATOS_ESCRITA", () => {
+  const base = { GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" };
+  it("vem desligada por padrão e liga só com valor explícito", () => {
+    expect(loadGoogleConfig(base).escrita).toBe(false);
+    expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_ESCRITA: "true" }).escrita).toBe(true);
+    expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_ESCRITA: "0" }).escrita).toBe(false);
+    expect(() => loadGoogleConfig({ ...base, GOOGLE_CONTATOS_ESCRITA: "talvez" })).toThrow("GOOGLE_CONTATOS_ESCRITA");
+  });
+});
