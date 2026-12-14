@@ -23,3 +23,14 @@ describe("GOOGLE_CONTATOS_ESCRITA", () => {
     expect(() => loadGoogleConfig({ ...base, GOOGLE_CONTATOS_ESCRITA: "talvez" })).toThrow("GOOGLE_CONTATOS_ESCRITA");
   });
 });
+
+describe("GOOGLE_CONTATOS_AUDITORIA_ARQUIVO", () => {
+  const base = { GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" };
+  it("é opcional e ignora espaços", () => {
+    expect(loadGoogleConfig(base).auditoriaArquivo).toBeUndefined();
+    expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_AUDITORIA_ARQUIVO: "  " }).auditoriaArquivo).toBeUndefined();
+    expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_AUDITORIA_ARQUIVO: " /dados/auditoria.jsonl " }).auditoriaArquivo).toBe(
+      "/dados/auditoria.jsonl",
+    );
+  });
+});

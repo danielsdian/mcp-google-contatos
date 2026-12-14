@@ -123,6 +123,54 @@ describe("atualizar contato", () => {
   });
 });
 
+describe("atualizar contato: só o pedido muda", () => {
+  it("só o nome: corpo com etag e names, updatePersonFields=names, telefones e e-mails intactos", async () => {
+    const { w, fetch } = writer();
+    const pedido = { id: "people/c1", nome: "  João Inquilino  " };
+    const previa = (await w.atualizar(pedido)) as { idPrevia: string; campos_alterados: string[]; depois: unknown };
+    expect(previa.campos_alterados).toEqual(["names"]);
+    expect(previa.depois).toMatchObject({ telefones: ["(19) 8888-0002", "(19) 3333-0002"], emails: ["antigo@exemplo.com.br"] });
+    await w.atualizar({ ...pedido, confirmar: true, idPrevia: previa.idPrevia });
+    const patch = fetch.mock.calls.find(([, i]) => i?.method === "PATCH")!;
+    expect(new URL(patch[0]).searchParams.get("updatePersonFields")).toBe("names");
+    expect(JSON.parse(String(patch[1]?.body))).toEqual({ etag: "etag-1", names: [{ unstructuredName: "João Inquilino" }] });
+  });
+
+  it("recusa nome vazio antes de ler ou gravar", async () => {
+    const { w, fetch } = writer();
+    await expect(w.atualizar({ id: "people/c1", nome: "   " })).rejects.toThrow("vazio");
+    await expect(w.criar({ nome: " " })).rejects.toThrow("vazio");
+    expect(fetch.mock.calls.some(([, i]) => i?.method === "PATCH" || (i?.method === "POST" && !String(i?.body).includes("grant_type")))).toBe(false);
+  });
+
+  function comResposta(status: number, corpo: string) {
+    const base = googleFetch();
+    return vi.fn(async (url: string, init?: RequestInit) =>
+      init?.method === "PATCH" ? new Response(corpo, { status }) : base(url, init),
+    );
+  }
+  const SO_NOME = { id: "people/c1", nome: "Novo Nome" };
+
+  it("HTTP 403 explica o escopo de escrita e audita a falha", async () => {
+    const { w, linhas } = writer(comResposta(403, "PERMISSION_DENIED"));
+    const { idPrevia } = (await w.atualizar(SO_NOME)) as { idPrevia: string };
+    await expect(w.atualizar({ ...SO_NOME, confirmar: true, idPrevia })).rejects.toThrow("--escrita");
+    expect(linhas.at(-1)).toMatchObject({ evento: "falha", statusHttp: 403 });
+  });
+
+  it("HTTP 400 por etag pede nova prévia", async () => {
+    const { w } = writer(comResposta(400, '{"error":{"message":"etag mismatch"}}'));
+    const { idPrevia } = (await w.atualizar(SO_NOME)) as { idPrevia: string };
+    await expect(w.atualizar({ ...SO_NOME, confirmar: true, idPrevia })).rejects.toThrow("gere a prévia de novo");
+  });
+
+  it("resposta 200 que não é JSON vira ApiError", async () => {
+    const { w } = writer(comResposta(200, "<html>"));
+    const { idPrevia } = (await w.atualizar(SO_NOME)) as { idPrevia: string };
+    await expect(w.atualizar({ ...SO_NOME, confirmar: true, idPrevia })).rejects.toThrow("não é JSON");
+  });
+});
+
 describe("criar contato", () => {
   it("prévia, depois POST em people:createContact com o código", async () => {
     const { w, fetch, linhas } = writer();

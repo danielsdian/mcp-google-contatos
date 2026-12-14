@@ -33,7 +33,9 @@ export function fabricaGoogle(config: GoogleServerConfig, fetchImpl?: FetchLike,
     "comparação com o cadastro do ERP. CPF/CNPJ mascarados.";
   const instrucoes = escrita
     ? leitura +
-      " Escrita ligada (criar e atualizar, sem exclusão), sempre com prévia e aprovação do usuário."
+      " Escrita ligada (criar e atualizar, sem exclusão), sempre com prévia e aprovação do usuário." +
+      " Para padronizar nomes, use o nome do cadastro do Superlógica ERP: gere a prévia, mostre-a e só grave com" +
+      " confirmar=true e o idPrevia depois do aceite explícito."
     : leitura + " Somente leitura.";
   return () =>
     createMcpServer(

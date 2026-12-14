@@ -37,13 +37,13 @@ A comparação **não altera nada**. Para corrigir, faça à mão no Google Cont
 
 Desligada por padrão. Para ligar:
 
-1. No app OAuth, em **Acesso a dados**, adicione também o escopo `.../auth/contacts` (leitura e escrita).
+1. No app OAuth, em **Acesso a dados**, adicione também o escopo `https://www.googleapis.com/auth/contacts` (leitura e escrita). Sem ele, a gravação volta `HTTP 403`.
 2. Gere um refresh token com esse escopo: `npm run google:auth -- --escrita`. O token antigo, só de leitura, não serve para gravar.
-3. Ponha `GOOGLE_CONTATOS_ESCRITA=true` na configuração e reinicie o conector. O log de início mostra "leitura e escrita com confirmação".
+3. Ponha `GOOGLE_CONTATOS_ESCRITA=true` (e, se quiser a auditoria em arquivo, `GOOGLE_CONTATOS_AUDITORIA_ARQUIVO`) na configuração e reinicie o conector. O log de início mostra "leitura e escrita com confirmação".
 
 Como funciona:
 
-- **Só criar e atualizar.** Não há ferramenta para apagar contatos. A atualização mexe só em nome, telefones e e-mails; o resto do contato (endereço, aniversário, observações, foto) fica como está.
+- **Só criar e atualizar.** Não há ferramenta para apagar contatos. A atualização envia só os campos pedidos (`updatePersonFields`) com o `etag` lido na prévia: trocar só o nome deixa telefones, e-mails, observações e o resto intactos. Nome vazio é recusado. Para padronizar nomes, o Claude usa o nome do cadastro do ERP.
 - **Prévia e confirmação.** A primeira chamada só lê o contato e devolve o antes e o depois, com um `idPrevia`. O Claude mostra a prévia e só grava se você aprovar, chamando de novo com `confirmar: true` e o `idPrevia`. Ele vale 15 minutos e uma vez só; se o contato mudar no Google entre a prévia e a confirmação, ou se o pedido for diferente da prévia, nada é gravado. É o mesmo modelo da escrita do ERP.
 - **Aprovação no Claude.** As duas ferramentas são marcadas como de escrita (`readOnlyHint: false`), então o Claude pede sua autorização antes de usá-las, além da confirmação da prévia.
 - **Auditoria.** Prévia, tentativa e resultado de cada gravação vão para o log do conector (stderr, linhas `[auditoria]` em JSON) com data, ferramenta, id do contato, nomes dos campos e um hash do corpo, sem os valores. Com `GOOGLE_CONTATOS_AUDITORIA_ARQUIVO`, também são acrescentados a esse arquivo (permissão 600); se ele não puder ser escrito, nada é gravado no Google.

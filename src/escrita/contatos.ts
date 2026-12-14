@@ -74,6 +74,13 @@ function telefoneParaGravar(texto: string): string {
   return n.e164 ?? texto.trim();
 }
 
+/** Nome sem espaços nas pontas; vazio é recusado antes de montar o corpo. */
+function nomeParaGravar(nome: string): string {
+  const n = nome.trim();
+  if (!n) throw new ApiError("O nome do contato não pode ficar vazio.");
+  return n;
+}
+
 function emailParaGravar(texto: string): string {
   const e = normalizarEmail(texto);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new ApiError(`"${texto}" não parece um e-mail.`);
@@ -118,7 +125,12 @@ export class GoogleContactsWriter {
             : "";
       throw new ApiError(`${SERVICE} recusou a gravação (HTTP ${response.status}).${dica} Detalhe: ${texto.slice(0, 300)}`, response.status);
     }
-    return texto.trim() ? JSON.parse(texto) : {};
+    if (!texto.trim()) return {};
+    try {
+      return JSON.parse(texto);
+    } catch {
+      throw new ApiError(`${SERVICE} devolveu uma resposta que não é JSON (HTTP ${response.status}).`, response.status);
+    }
   }
 
   /** Confere a prévia, registra a tentativa, envia e registra o resultado. */
@@ -158,8 +170,10 @@ export class GoogleContactsWriter {
     const campos: CampoEditavel[] = [];
     const corpo: PessoaEditavel = { etag: atual.etag };
 
-    if (p.nome !== undefined && p.nome.trim() !== (atual.names?.[0]?.displayName ?? "")) {
-      corpo.names = [{ unstructuredName: p.nome.trim() }];
+    const nome = p.nome === undefined ? undefined : nomeParaGravar(p.nome);
+    // Só os campos pedidos entram no corpo e em updatePersonFields: o resto do contato fica intacto.
+    if (nome !== undefined && nome !== (atual.names?.[0]?.displayName ?? "")) {
+      corpo.names = [{ unstructuredName: nome }];
       campos.push("names");
     }
 
@@ -237,7 +251,8 @@ export class GoogleContactsWriter {
   }
 
   async criar(p: PedidoCriacao): Promise<unknown> {
-    const corpo: PessoaEditavel = { names: [{ unstructuredName: p.nome.trim() }] };
+    const nome = nomeParaGravar(p.nome);
+    const corpo: PessoaEditavel = { names: [{ unstructuredName: nome }] };
     const telefones = [...new Set((p.telefones ?? []).map(telefoneParaGravar))];
     const emails = [...new Set((p.emails ?? []).map(emailParaGravar))];
     if (telefones.length) corpo.phoneNumbers = telefones.map((value) => ({ value, type: "mobile" }));
@@ -251,7 +266,7 @@ export class GoogleContactsWriter {
       this.auditoria.registrar({ evento: "previa", ferramenta, metodo: "POST", rota, campos, previa: idPrevia.slice(-8) });
       return {
         acao: "previa",
-        novo_contato: { nome: p.nome.trim(), telefones, emails },
+        novo_contato: { nome, telefones, emails },
         idPrevia,
         expiraEm,
         proximo_passo: "Confira antes com buscar_contatos_google se o contato já não existe. " + PROXIMO_PASSO,
