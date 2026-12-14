@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.2](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.1...google-contatos-v2.1.2) (2026-12-14)
+
+
+### Corrigido
+
+* **core:** tira o emissor OAuth do log, VERSION 0.5.0, hash sem chaves undefined e telefones 0800 ([003df60](https://github.com/danielsdian/mcp-imobiliarias/commit/003df603a2f48528df8c585bfc70f078345205ee4ef216ad1aee9271e5b5bfd3))
+* **google:** valida nome, resposta não JSON e documenta a escrita ([003df60](https://github.com/danielsdian/mcp-imobiliarias/commit/003df603a2f48528df8c585bfc70f078345205ee4ef216ad1aee9271e5b5bfd3))
+* **whatsapp:** corrige CVEs das imagens (setuptools, apt) e tira o npm da imagem Node ([003df60](https://github.com/danielsdian/mcp-imobiliarias/commit/003df603a2f48528df8c585bfc70f078345205ee4ef216ad1aee9271e5b5bfd3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.5.0 to 0.5.1
+
 ## [2.1.1](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.0...google-contatos-v2.1.1) (2026-12-14)
 
 
