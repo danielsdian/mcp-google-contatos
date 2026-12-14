@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.4...google-contatos-v2.2.0) (2026-12-14)
+
+
+### Adicionado
+
+* **google:** imagens versionadas com atestado Sigstore de proveniência ([#98](https://github.com/danielsdian/mcp-imobiliarias/issues/98)) ([495cef3](https://github.com/danielsdian/mcp-imobiliarias/commit/495cef32444cbee19393e000652bded6dd8149377ce084a58583abd4a1872a28))
+
 ## [2.1.4](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.3...google-contatos-v2.1.4) (2026-12-14)
 
 
