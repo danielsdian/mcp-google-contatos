@@ -87,6 +87,8 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 
 ## 💻 Claude Desktop
 
+Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases](https://github.com/danielsdian/mcp-imobiliarias/releases) (dois cliques) e preencha client ID, client secret e refresh token (gerado no passo 5 acima). Os segredos ficam no cofre do sistema. Ou configure à mão:
+
 ```json
 {
   "mcpServers": {

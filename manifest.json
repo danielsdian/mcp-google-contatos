@@ -1,0 +1,87 @@
+{
+  "manifest_version": "0.3",
+  "name": "google-contatos",
+  "display_name": "Google Contatos",
+  "version": "2.0.0",
+  "description": "Google Contatos (People API): busca, comparação com o ERP e, se ligada, criação e correção de contatos com prévia.",
+  "author": {
+    "name": "Colaboradores do mcp-imobiliarias",
+    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+  },
+  "homepage": "https://github.com/danielsdian/mcp-imobiliarias/tree/main/connectors/google-contatos",
+  "license": "AGPL-3.0-only",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "MCP_TRANSPORTE": "stdio",
+        "GOOGLE_CLIENT_ID": "${user_config.client_id}",
+        "GOOGLE_CLIENT_SECRET": "${user_config.client_secret}",
+        "GOOGLE_REFRESH_TOKEN": "${user_config.refresh_token}",
+        "GOOGLE_CONTATOS_ESCRITA": "${user_config.escrita}",
+        "GOOGLE_CONTATOS_AUDITORIA_ARQUIVO": "${user_config.auditoria_arquivo}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "google",
+    "contatos",
+    "people-api",
+    "imobiliaria"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "user_config": {
+    "client_id": {
+      "type": "string",
+      "title": "Client ID",
+      "description": "ID do cliente OAuth do Google Cloud.",
+      "required": true
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client secret",
+      "description": "Segredo do cliente OAuth.",
+      "sensitive": true,
+      "required": true
+    },
+    "refresh_token": {
+      "type": "string",
+      "title": "Refresh token",
+      "description": "Gerado com npm run google:auth (veja o README).",
+      "sensitive": true,
+      "required": true
+    },
+    "escrita": {
+      "type": "boolean",
+      "title": "Escrita",
+      "description": "Liga criar e corrigir contatos (o token precisa do escopo de escrita).",
+      "default": false,
+      "required": false
+    },
+    "auditoria_arquivo": {
+      "type": "string",
+      "title": "Arquivo de auditoria",
+      "description": "Caminho do arquivo JSON Lines da auditoria das escritas (opcional).",
+      "required": false
+    }
+  }
+}
