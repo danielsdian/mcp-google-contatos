@@ -21,7 +21,7 @@ const pessoaErp = z.object({
     .array(z.string().max(100))
     .max(10)
     .optional()
-    .describe("Telefones do ERP (st_telefone_pes, st_celular_pes...). Um campo com vários números separados por / ou , também serve."),
+    .describe("Telefones do ERP; vários num campo, separados por / ou , também servem."),
   emails: z.array(z.string().max(200)).max(10).optional().describe("E-mails do ERP (st_email_pes)."),
 });
 
@@ -30,12 +30,10 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "buscar_contatos_google",
       title: "Buscar contatos no Google",
-      description:
-        "Busca na agenda do Google Contatos por nome, telefone, e-mail ou empresa. " +
-        "Útil para achar o telefone de um inquilino, proprietário ou fornecedor citado no ERP.",
+      description: "Busca na agenda do Google por nome, telefone, e-mail ou empresa.",
       inputShape: {
         busca: z.string().min(1).max(200).describe("Nome, telefone, e-mail ou empresa."),
-        limite: z.number().int().min(1).max(30).optional().describe("Máximo de resultados (até 30, padrão 20)."),
+        limite: z.number().int().min(1).max(30).optional().describe("Padrão: 20."),
       },
       run: async (a) => {
         const result = (await client.buscar(a.busca as string, (a.limite as number | undefined) ?? 20)) as {
@@ -47,12 +45,10 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "listar_contatos_google",
       title: "Listar contatos do Google",
-      description:
-        "Lista os contatos da agenda do Google, dos alterados mais recentemente para os mais antigos. " +
-        "Use proximaPagina para continuar.",
+      description: "Contatos da agenda, dos alterados mais recentemente; continue com proximaPagina.",
       inputShape: {
-        porPagina: z.number().int().min(1).max(200).optional().describe("Contatos por página (padrão 100)."),
-        proximaPagina: z.string().max(500).optional().describe("Valor de proximaPagina devolvido na chamada anterior."),
+        porPagina: z.number().int().min(1).max(200).optional().describe("Padrão: 100."),
+        proximaPagina: z.string().max(500).optional().describe("Da chamada anterior."),
       },
       run: async (a) => {
         const result = (await client.listar(
@@ -76,22 +72,14 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "comparar_contatos_erp_google",
       title: "Comparar contatos do ERP com o Google",
-      description:
-        "Relatório de divergências entre o cadastro do ERP e a agenda do Google (que é a agenda do celular e, por " +
-        "consequência, do WhatsApp). Primeiro leia as pessoas no conector do ERP (listar_pessoas, " +
-        "listar_proprietarios, listar_inquilinos...) e envie aqui nome, telefones e e-mails de cada uma, em lotes de " +
-        `até ${MAX_PESSOAS_COMPARACAO}. A ferramenta lê a agenda inteira do Google e casa cada pessoa por telefone ` +
-        "(ignorando formatação, DDI 55 e o nono dígito), e-mail ou, em último caso, nome. Devolve um resumo e, por " +
-        "pessoa: situacao (igual, divergente, ausente_no_google), o contato do Google encontrado, nome diferente, " +
-        "telefones e e-mails do ERP que faltam no Google, dados que só existem no Google e avisos (duplicados, achado " +
-        "só pelo nome). Só lê: não altera nada no Google nem no ERP. Por padrão, omite as pessoas iguais.",
+      description: `Divergências entre pessoas do ERP e a agenda do Google. Leia as pessoas com listar_pessoas e envie nome, telefones e e-mails (até ${MAX_PESSOAS_COMPARACAO} por vez). Casa por telefone (sem formatação, DDI ou nono dígito), e-mail ou nome. Por pessoa: situacao (divergente, ausente_no_google, igual), contato achado, o que falta no Google e avisos. Só lê.`,
       inputShape: {
         pessoas: z
           .array(pessoaErp)
           .min(1)
           .max(MAX_PESSOAS_COMPARACAO)
-          .describe("Pessoas do ERP a comparar, com os dados como estão no ERP."),
-        incluirIguais: z.boolean().optional().describe("Inclui também as pessoas sem divergência (padrão: não)."),
+          .describe("Pessoas do ERP, com os dados como estão lá."),
+        incluirIguais: z.boolean().optional().describe("Incluir as sem divergência."),
       },
       run: async (a) => {
         const agenda = await client.listarTodos(MAX_PAGINAS_AGENDA);
@@ -109,16 +97,15 @@ const confirmacao = {
   confirmar: z
     .boolean()
     .optional()
-    .describe("Omita (ou false) para só ver a prévia. true grava, e só depois que o usuário aprovar explicitamente a prévia."),
-  idPrevia: z.string().max(80).optional().describe("O idPrevia devolvido pela prévia. Obrigatório com confirmar=true."),
+    .describe("true grava; só após o 'sim' do usuário à prévia."),
+  idPrevia: z.string().max(80).optional().describe("Da prévia; exigido com confirmar."),
 };
 const telefones = (o: string) => z.array(z.string().min(8).max(40)).max(5).optional().describe(o);
 const emails = (o: string) => z.array(z.string().min(3).max(200)).max(5).optional().describe(o);
 
 const REGRA_CONFIRMACAO =
-  "Funciona em duas etapas: sem confirmar, só mostra a prévia (antes e depois) e devolve um idPrevia, sem gravar " +
-  "nada; mostre a prévia ao usuário e, só se ele aprovar explicitamente, chame de novo com os mesmos argumentos, " +
-  "confirmar=true e o idPrevia. Nunca confirme por conta própria nem em lote sem aprovação de cada contato.";
+  "Sem confirmar, só devolve a prévia e o idPrevia; mostre ao usuário e repita com confirmar=true e o idPrevia só " +
+  "depois que ele aprovar aquele contato. Nunca confirme por conta própria.";
 
 /** Ferramentas de escrita, registradas só com GOOGLE_CONTATOS_ESCRITA=true. */
 function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
@@ -127,9 +114,8 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
       name: "atualizar_contato_google",
       title: "Atualizar contato do Google",
       description:
-        "Corrige um contato existente do Google: troca o nome e adiciona ou remove telefones e e-mails (os demais " +
-        "dados do contato ficam como estão). Use para aplicar as divergências de comparar_contatos_erp_google, " +
-        "trazendo para o Google os dados do ERP. Telefones são gravados em E.164 (+5519999990000). " +
+        "Corrige um contato do Google: troca o nome e adiciona ou remove telefones (gravados em E.164) e e-mails; " +
+        "o resto fica como está. " +
         REGRA_CONFIRMACAO,
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
       inputShape: {
@@ -147,8 +133,7 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
       name: "criar_contato_google",
       title: "Criar contato no Google",
       description:
-        "Cria um contato novo no Google com nome, telefones e e-mails, por exemplo para uma pessoa do ERP que " +
-        "comparar_contatos_erp_google apontou como ausente_no_google. " +
+        "Cria um contato no Google com nome, telefones e e-mails (ex.: ausente_no_google na comparação). " +
         REGRA_CONFIRMACAO,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputShape: {

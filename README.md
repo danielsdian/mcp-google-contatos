@@ -19,7 +19,7 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 
 ### Comparar com o ERP
 
-Com os conectores `superlogica-erp` e `google-contatos` ligados, peça ao Claude algo como *"compare os inquilinos do ERP com os meus contatos do Google"*. O Claude lê as pessoas no ERP (`listar_inquilinos`, `listar_proprietarios`, `listar_pessoas`...) e as envia, em lotes de até 500, para `comparar_contatos_erp_google`. A ferramenta lê a agenda inteira (até 20 mil contatos) e, para cada pessoa, devolve:
+Com os conectores `superlogica-erp` e `google-contatos` ligados, peça ao Claude algo como *"compare os inquilinos do ERP com os meus contatos do Google"*. O Claude lê as pessoas no ERP (`listar_pessoas`, com `papel` para só inquilinos ou proprietários) e as envia, em lotes de até 500, para `comparar_contatos_erp_google`. A ferramenta lê a agenda inteira (até 20 mil contatos) e, para cada pessoa, devolve:
 
 | Situação | Significado |
 | :---- | :---- |
@@ -82,7 +82,7 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 | `GOOGLE_CONTATOS_ESCRITA` | `false` | `true` liga `criar_contato_google` e `atualizar_contato_google` (exige token com escopo de escrita) |
 | `GOOGLE_CONTATOS_AUDITORIA_ARQUIVO` | | Arquivo onde a auditoria das escritas é acrescentada (JSON Lines), além do stderr |
 | `MCP_TIMEOUT_MS` | `20000` | Tempo máximo de espera por resposta |
-| `MCP_MAX_RESPONSE_CHARS` | `60000` | Tamanho máximo da resposta; acima disso é truncada com aviso |
+| `MCP_MAX_RESPONSE_CHARS` | `40000` | Tamanho máximo da resposta; acima disso é cortada em registros inteiros, com aviso |
 | `MCP_MASK_SENSITIVE` | `true` | Mascara CPF/CNPJ e dados bancários |
 
 ## 💻 Claude Desktop
