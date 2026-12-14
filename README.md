@@ -5,6 +5,7 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 - **Pacote:** `@mcp-imobiliarias/google-contatos`
 - **Entrada:** `connectors/google-contatos/dist/index.js`
 - **Credenciais:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
+- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-imobiliarias --bundle google-contatos-v<versão>.intoto.jsonl` ([detalhes](../../README.md#verify-releases))
 
 ## 🧰 Ferramentas
 
