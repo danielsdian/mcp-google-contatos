@@ -106,8 +106,7 @@ describe("ferramentas do Google Contatos", () => {
 
 describe("servidor google-contatos", () => {
   it("registra as 4 ferramentas, somente leitura", async () => {
-    const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
-    const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+    const { Client, InMemoryTransport } = await import("@modelcontextprotocol/client");
     const { createGoogleServer } = await import("../src/server.js");
     const server = createGoogleServer(
       { ...CFG, maxResponseChars: 60_000, maskSensitive: true, escrita: false },

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import type { FetchLike } from "@mcp-imobiliarias/core/http.js";
 import { createMcpServer } from "@mcp-imobiliarias/core/server.js";
 import { GoogleContactsClient } from "./client.js";
