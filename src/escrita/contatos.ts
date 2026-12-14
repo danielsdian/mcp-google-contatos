@@ -135,7 +135,7 @@ export class GoogleContactsWriter {
   ): Promise<unknown> {
     const base = { ferramenta, metodo, rota, contato, campos, previa: idPrevia?.slice(-8), hashCorpo: hashConteudo(corpo).slice(0, 16) };
     try {
-      this.previas.consumir(ferramenta, conteudo, idPrevia);
+      this.previas.consumir(ferramenta, conteudo, idPrevia, contato ?? "");
     } catch (err) {
       this.auditoria.registrar({ ...base, evento: "recusada", motivo: (err as Error).message.slice(0, 120) });
       throw err;
@@ -216,7 +216,7 @@ export class GoogleContactsWriter {
     const rota = "people/{id}:updateContact";
 
     if (p.confirmar !== true) {
-      const { idPrevia, expiraEm } = this.previas.emitir(ferramenta, conteudo);
+      const { idPrevia, expiraEm } = this.previas.emitir(ferramenta, conteudo, p.id);
       this.auditoria.registrar({ evento: "previa", ferramenta, metodo: "PATCH", rota, contato: p.id, campos, previa: idPrevia.slice(-8) });
       return {
         acao: "previa",
