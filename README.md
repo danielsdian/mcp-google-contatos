@@ -109,6 +109,10 @@ Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases
 
 Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-imobiliarias/google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](../../DOCKER.md).
 
+**Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-imobiliarias --signer-workflow danielsdian/mcp-imobiliarias/.github/workflows/docker.yml` ([detalhes](../../README.md#verify-releases)). Imagens:
+
+- `ghcr.io/danielsdian/mcp-imobiliarias/google-contatos:<versão>`
+
 ## 🔒 Segurança
 
 Somente leitura por padrão (escopo `contacts.readonly`; o único POST é a troca do refresh token por um access token, que fica só em memória). A escrita opcional usa só duas rotas fixas (`people:createContact` e `people/{id}:updateContact`), com prévia, `confirmar` + `idPrevia` e auditoria. Toda resposta passa pela máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](../../packages/core)) antes de qualquer dado chegar ao Claude. Veja o [caso de segurança](../../ASSURANCE_CASE.md) e a [política de segurança](../../SECURITY.md).
