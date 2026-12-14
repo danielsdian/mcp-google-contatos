@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.0.0...google-contatos-v2.1.0) (2026-12-14)
+
+
+### Adicionado
+
+* extensões .mcpb do Claude Desktop para o ERP e o Google Contatos ([#41](https://github.com/danielsdian/mcp-imobiliarias/issues/41)) ([99578fe](https://github.com/danielsdian/mcp-imobiliarias/commit/99578fea24775d6885532103e8458484dd69b15bc923e09598587720f53af5d7))
+* servidor HTTP nativo sem estado com OAuth 2.1 (sai o supergateway) ([#43](https://github.com/danielsdian/mcp-imobiliarias/issues/43)) ([58814ad](https://github.com/danielsdian/mcp-imobiliarias/commit/58814ad094e3d3ad66f283f472d3cdbcb396964a38dc6aacd258c4755e40c791))
+
 ## [2.0.0](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v1.0.0...google-contatos-v2.0.0) (2026-12-14)
 
 
