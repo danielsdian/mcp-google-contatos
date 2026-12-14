@@ -4,8 +4,8 @@
  * Ferramentas do Google Contatos. Somente leitura.
  */
 
-import { z } from "zod";
 import type { ToolDefinition } from "@mcp-imobiliarias/core/tool.js";
+import { z } from "zod";
 import { type GoogleContactsClient, simplificarContato } from "./client.js";
 import { compararComErp, type PessoaErp } from "./comparacao.js";
 import type { GoogleContactsWriter, PedidoAtualizacao, PedidoCriacao } from "./escrita/contatos.js";
@@ -15,7 +15,10 @@ export const MAX_PESSOAS_COMPARACAO = 500;
 export const MAX_PAGINAS_AGENDA = 20;
 
 const pessoaErp = z.object({
-  id: z.union([z.string().max(64), z.number().int()]).optional().describe("ID da pessoa no ERP (id_pessoa_pes)."),
+  id: z
+    .union([z.string().max(64), z.number().int()])
+    .optional()
+    .describe("ID da pessoa no ERP (id_pessoa_pes)."),
   nome: z.string().min(1).max(200).describe("Nome da pessoa no ERP (st_nome_pes)."),
   telefones: z
     .array(z.string().max(100))
@@ -66,7 +69,12 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
       name: "detalhar_contato_google",
       title: "Detalhar contato do Google",
       description: 'Todos os dados de um contato, pelo id ("people/...") devolvido na busca ou na listagem.',
-      inputShape: { id: z.string().regex(/^people\/[A-Za-z0-9_-]{1,128}$/).describe('Id no formato "people/c123..."') },
+      inputShape: {
+        id: z
+          .string()
+          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/)
+          .describe('Id no formato "people/c123..."'),
+      },
       run: async (a) => simplificarContato(await client.contato(a.id as string)),
     },
     {
@@ -94,10 +102,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
 }
 
 const confirmacao = {
-  confirmar: z
-    .boolean()
-    .optional()
-    .describe("true grava; só após o 'sim' do usuário à prévia."),
+  confirmar: z.boolean().optional().describe("true grava; só após o 'sim' do usuário à prévia."),
   idPrevia: z.string().max(80).optional().describe("Da prévia; exigido com confirmar."),
 };
 const telefones = (o: string) => z.array(z.string().min(8).max(40)).max(5).optional().describe(o);
@@ -119,7 +124,10 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
         REGRA_CONFIRMACAO,
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
       inputShape: {
-        id: z.string().regex(/^people\/[A-Za-z0-9_-]{1,128}$/).describe('Id do contato ("people/c123...").'),
+        id: z
+          .string()
+          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/)
+          .describe('Id do contato ("people/c123...").'),
         nome: z.string().min(1).max(200).optional().describe("Novo nome completo do contato."),
         adicionarTelefones: telefones("Telefones a acrescentar."),
         removerTelefones: telefones("Telefones a tirar do contato (comparados sem formatação)."),

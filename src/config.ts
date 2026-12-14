@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
-import { ConfigError, type CommonConfig, type Env, loadCommonConfig, required } from "@mcp-imobiliarias/core/config.js";
+import { type CommonConfig, ConfigError, type Env, loadCommonConfig, required } from "@mcp-imobiliarias/core/config.js";
 
 export interface GoogleConfig {
   clientId: string;

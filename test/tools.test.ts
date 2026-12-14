@@ -74,7 +74,9 @@ describe("esquemas das ferramentas do Google", () => {
   it("comparar_contatos_erp_google limita pessoas, telefones e e-mails", () => {
     const s = schema(ferramentas().porNome.comparar_contatos_erp_google.inputShape);
     expect(s.safeParse({ pessoas: [] }).success).toBe(false);
-    expect(s.safeParse({ pessoas: Array.from({ length: MAX_PESSOAS_COMPARACAO + 1 }, () => ({ nome: "A" })) }).success).toBe(false);
+    expect(
+      s.safeParse({ pessoas: Array.from({ length: MAX_PESSOAS_COMPARACAO + 1 }, () => ({ nome: "A" })) }).success,
+    ).toBe(false);
     expect(s.safeParse({ pessoas: [{ nome: "" }] }).success).toBe(false);
     expect(s.safeParse({ pessoas: [{ nome: "A", telefones: Array(11).fill("1") }] }).success).toBe(false);
     expect(s.safeParse({ pessoas: [{ nome: "A", id: 7, telefones: ["19 98888-1001"] }] }).success).toBe(true);
@@ -107,7 +109,10 @@ describe("execução das ferramentas do Google", () => {
   it("comparar lê a agenda inteira, página a página, e compara por telefone", async () => {
     const { fetchImpl, porNome } = ferramentas(agenda(3));
     const r = (await porNome.comparar_contatos_erp_google.run({
-      pessoas: [{ nome: "Pessoa 2", telefones: ["19 98888-1002"] }, { nome: "Sem Cadastro", telefones: ["11 97777-0000"] }],
+      pessoas: [
+        { nome: "Pessoa 2", telefones: ["19 98888-1002"] },
+        { nome: "Sem Cadastro", telefones: ["11 97777-0000"] },
+      ],
       incluirIguais: true,
     })) as { itens: Array<{ situacao: string }> };
     const paginas = fetchImpl.mock.calls.filter(([u]) => u.includes("connections"));
@@ -118,14 +123,19 @@ describe("execução das ferramentas do Google", () => {
 
   it("comparar avisa quando a agenda excede o limite de páginas", async () => {
     const { fetchImpl, porNome } = ferramentas(agenda(MAX_PAGINAS_AGENDA + 5));
-    const r = (await porNome.comparar_contatos_erp_google.run({ pessoas: [{ nome: "X" }] })) as { avisos?: string[]; resumo?: unknown };
+    const r = (await porNome.comparar_contatos_erp_google.run({ pessoas: [{ nome: "X" }] })) as {
+      avisos?: string[];
+      resumo?: unknown;
+    };
     expect(fetchImpl.mock.calls.filter(([u]) => u.includes("connections"))).toHaveLength(MAX_PAGINAS_AGENDA);
     expect(JSON.stringify(r).toLowerCase()).toMatch(/agenda|página|parcial|inteira/);
   });
 
   it("erro do Google propaga como erro da ferramenta, sem o token na mensagem", async () => {
     const { porNome } = ferramentas(vi.fn(async () => new Response("{}", { status: 400 })));
-    const err = await porNome.listar_contatos_google.run({}).then(naoDeveResolver, (e: Error & { status?: number }) => e);
+    const err = await porNome.listar_contatos_google
+      .run({})
+      .then(naoDeveResolver, (e: Error & { status?: number }) => e);
     expect(err.message).not.toContain("csecret");
     expect(err.message).not.toContain("rtoken");
   });
@@ -144,7 +154,10 @@ describe("registro condicional das ferramentas de escrita", () => {
 
   it("as ferramentas de escrita delegam ao escritor com os argumentos recebidos", async () => {
     const client = new GoogleContactsClient(CFG, agenda(1));
-    const escritor = { criar: vi.fn(async (_a: unknown) => ({ ok: 1 })), atualizar: vi.fn(async (_a: unknown) => ({ ok: 2 })) };
+    const escritor = {
+      criar: vi.fn(async (_a: unknown) => ({ ok: 1 })),
+      atualizar: vi.fn(async (_a: unknown) => ({ ok: 2 })),
+    };
     const t = Object.fromEntries(googleContactsTools(client, escritor as never).map((x) => [x.name, x]));
     await t.criar_contato_google.run({ nome: "Ana" });
     await t.atualizar_contato_google.run({ id: "people/c1", nome: "Ana B" });

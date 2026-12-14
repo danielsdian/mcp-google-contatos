@@ -14,7 +14,11 @@ export { hashConteudo, jsonCanonico } from "@mcp-imobiliarias/core/escrita.js";
 export const VALIDADE_PREVIA_MS = 15 * 60_000;
 
 export class Previas extends PreviasBase {
-  constructor(segredo: Buffer = randomBytes(32), validadeMs: number = VALIDADE_PREVIA_MS, agora: () => number = Date.now) {
+  constructor(
+    segredo: Buffer = randomBytes(32),
+    validadeMs: number = VALIDADE_PREVIA_MS,
+    agora: () => number = Date.now,
+  ) {
     super(segredo, validadeMs, agora);
   }
 }

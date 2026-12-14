@@ -16,7 +16,7 @@
  *   contato, os nomes dos campos e um hash do corpo, sem os valores.
  */
 
-import { ApiError, type FetchLike, defaultFetch } from "@mcp-imobiliarias/core/http.js";
+import { ApiError, defaultFetch, type FetchLike } from "@mcp-imobiliarias/core/http.js";
 import { type GoogleContactsClient, PEOPLE_BASE_URL, RESOURCE_NAME, simplificarContato } from "../client.js";
 import { normalizarEmail } from "../comparacao.js";
 import { mesmoTelefone, normalizarTelefone } from "../telefone.js";
@@ -103,7 +103,11 @@ export class GoogleContactsWriter {
   ) {}
 
   private async enviar(method: "POST" | "PATCH", url: string, body: unknown): Promise<unknown> {
-    const headers = { ...(await this.client.autorizacao()), Accept: "application/json", "Content-Type": "application/json" };
+    const headers = {
+      ...(await this.client.autorizacao()),
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    };
     let response: Response;
     try {
       response = await this.fetchImpl(url, {
@@ -123,7 +127,10 @@ export class GoogleContactsWriter {
           : response.status === 400 && texto.includes("etag")
             ? " O contato mudou no Google depois da prévia: gere a prévia de novo."
             : "";
-      throw new ApiError(`${SERVICE} recusou a gravação (HTTP ${response.status}).${dica} Detalhe: ${texto.slice(0, 300)}`, response.status);
+      throw new ApiError(
+        `${SERVICE} recusou a gravação (HTTP ${response.status}).${dica} Detalhe: ${texto.slice(0, 300)}`,
+        response.status,
+      );
     }
     if (!texto.trim()) return {};
     try {
@@ -145,7 +152,15 @@ export class GoogleContactsWriter {
     corpo: unknown,
     idPrevia: string | undefined,
   ): Promise<unknown> {
-    const base = { ferramenta, metodo, rota, contato, campos, previa: idPrevia?.slice(-8), hashCorpo: hashConteudo(corpo).slice(0, 16) };
+    const base = {
+      ferramenta,
+      metodo,
+      rota,
+      contato,
+      campos,
+      previa: idPrevia?.slice(-8),
+      hashCorpo: hashConteudo(corpo).slice(0, 16),
+    };
     try {
       this.previas.consumir(ferramenta, conteudo, idPrevia, contato ?? "");
     } catch (err) {
@@ -185,7 +200,12 @@ export class GoogleContactsWriter {
         return !(n && remover.some((r) => mesmoTelefone(r, n)));
       });
       for (const [i, r] of remover.entries()) {
-        if (!atuais.some((t) => { const n = normalizarTelefone(t.value ?? ""); return n && mesmoTelefone(n, r); })) {
+        if (
+          !atuais.some((t) => {
+            const n = normalizarTelefone(t.value ?? "");
+            return n && mesmoTelefone(n, r);
+          })
+        ) {
           avisos.push(`Telefone a remover não está no contato: ${p.removerTelefones![i]}`);
         }
       }
@@ -193,7 +213,10 @@ export class GoogleContactsWriter {
       for (const texto of p.adicionarTelefones ?? []) {
         const valor = telefoneParaGravar(texto);
         const n = normalizarTelefone(valor)!;
-        const jaTem = [...mantidos, ...novos].some((t) => { const m = normalizarTelefone(t.value ?? ""); return m && mesmoTelefone(m, n); });
+        const jaTem = [...mantidos, ...novos].some((t) => {
+          const m = normalizarTelefone(t.value ?? "");
+          return m && mesmoTelefone(m, n);
+        });
         if (jaTem) avisos.push(`Telefone já está no contato: ${texto}`);
         else novos.push({ value: valor, type: "mobile" });
       }
@@ -208,12 +231,14 @@ export class GoogleContactsWriter {
       const atuais = atual.emailAddresses ?? [];
       const mantidos = atuais.filter((e) => !remover.includes(normalizarEmail(e.value ?? "")));
       for (const r of remover) {
-        if (!atuais.some((e) => normalizarEmail(e.value ?? "") === r)) avisos.push(`E-mail a remover não está no contato: ${r}`);
+        if (!atuais.some((e) => normalizarEmail(e.value ?? "") === r))
+          avisos.push(`E-mail a remover não está no contato: ${r}`);
       }
       const novos: Email[] = [];
       for (const texto of p.adicionarEmails ?? []) {
         const valor = emailParaGravar(texto);
-        if ([...mantidos, ...novos].some((e) => normalizarEmail(e.value ?? "") === valor)) avisos.push(`E-mail já está no contato: ${valor}`);
+        if ([...mantidos, ...novos].some((e) => normalizarEmail(e.value ?? "") === valor))
+          avisos.push(`E-mail já está no contato: ${valor}`);
         else novos.push({ value: valor });
       }
       if (novos.length || mantidos.length !== atuais.length) {
@@ -231,7 +256,15 @@ export class GoogleContactsWriter {
 
     if (p.confirmar !== true) {
       const { idPrevia, expiraEm } = this.previas.emitir(ferramenta, conteudo, p.id);
-      this.auditoria.registrar({ evento: "previa", ferramenta, metodo: "PATCH", rota, contato: p.id, campos, previa: idPrevia.slice(-8) });
+      this.auditoria.registrar({
+        evento: "previa",
+        ferramenta,
+        metodo: "PATCH",
+        rota,
+        contato: p.id,
+        campos,
+        previa: idPrevia.slice(-8),
+      });
       return {
         acao: "previa",
         id: p.id,
@@ -263,13 +296,20 @@ export class GoogleContactsWriter {
     const campos = Object.keys(corpo);
     if (p.confirmar !== true) {
       const { idPrevia, expiraEm } = this.previas.emitir(ferramenta, corpo);
-      this.auditoria.registrar({ evento: "previa", ferramenta, metodo: "POST", rota, campos, previa: idPrevia.slice(-8) });
+      this.auditoria.registrar({
+        evento: "previa",
+        ferramenta,
+        metodo: "POST",
+        rota,
+        campos,
+        previa: idPrevia.slice(-8),
+      });
       return {
         acao: "previa",
         novo_contato: { nome, telefones, emails },
         idPrevia,
         expiraEm,
-        proximo_passo: "Confira antes com buscar_contatos_google se o contato já não existe. " + PROXIMO_PASSO,
+        proximo_passo: `Confira antes com buscar_contatos_google se o contato já não existe. ${PROXIMO_PASSO}`,
       };
     }
     const url = `${PEOPLE_BASE_URL}/people:createContact?personFields=names,phoneNumbers,emailAddresses`;

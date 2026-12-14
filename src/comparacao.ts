@@ -183,13 +183,16 @@ export function compararComErp(
       encontrado_por: [...via],
       google: { id: g.id, nome: g.nome, telefones: g.telefones.map(exibir), emails: g.emails },
       outros_contatos_google: candidatos.slice(1).map((c) => ({ id: c.id, nome: c.nome })),
-      telefones_faltando_no_google: telefones.filter((t) => !g.telefones.some((gt) => mesmoTelefone(gt, t))).map(exibir),
+      telefones_faltando_no_google: telefones
+        .filter((t) => !g.telefones.some((gt) => mesmoTelefone(gt, t)))
+        .map(exibir),
       emails_faltando_no_google: emails.filter((e) => !g.emails.includes(e)),
       telefones_so_no_google: g.telefones.filter((gt) => !telefones.some((t) => mesmoTelefone(gt, t))).map(exibir),
       emails_so_no_google: g.emails.filter((e) => !emails.includes(e)),
       avisos,
     };
-    if (normalizarNome(g.nome) !== normalizarNome(pessoa.nome)) item.nome_diferente = { erp: pessoa.nome, google: g.nome };
+    if (normalizarNome(g.nome) !== normalizarNome(pessoa.nome))
+      item.nome_diferente = { erp: pessoa.nome, google: g.nome };
 
     const divergente =
       !!item.nome_diferente ||
@@ -204,7 +207,11 @@ export function compararComErp(
   }
 
   return {
-    resumo: { ...resumo, contatos_google_lidos: contatos.length, agenda_lida_inteira: opcoes.agendaLidaInteira ?? true },
+    resumo: {
+      ...resumo,
+      contatos_google_lidos: contatos.length,
+      agenda_lida_inteira: opcoes.agendaLidaInteira ?? true,
+    },
     itens,
   };
 }

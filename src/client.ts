@@ -12,8 +12,8 @@
  * refresh token por um access token, numa URL fixa do OAuth do Google.
  */
 
-import type { GoogleConfig } from "./config.js";
 import { ApiError, buildQuery, defaultFetch, type FetchLike, getJson } from "@mcp-imobiliarias/core/http.js";
+import type { GoogleConfig } from "./config.js";
 
 export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/contacts.readonly";
 /** Escopo de leitura e escrita, pedido só quando a escrita está ligada (GOOGLE_CONTATOS_ESCRITA). */
@@ -75,7 +75,11 @@ export class GoogleContactsClient {
     } catch (err) {
       throw new ApiError(`Falha ao autenticar no Google: ${(err as Error).message}`);
     }
-    const data = (await response.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: string };
+    const data = (await response.json().catch(() => ({}))) as {
+      access_token?: string;
+      expires_in?: number;
+      error?: string;
+    };
     if (!response.ok || !data.access_token) {
       throw new ApiError(
         `O Google recusou o refresh token (${data.error ?? `HTTP ${response.status}`}). ` +

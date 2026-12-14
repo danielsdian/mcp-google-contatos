@@ -89,7 +89,9 @@ describe("google:auth", () => {
   });
 
   it("troca o código com PKCE e imprime o refresh token só no terminal", async () => {
-    const fetchMock = vi.fn(async (_u: string, _i?: RequestInit) => new Response(JSON.stringify({ refresh_token: "rt-fake" })));
+    const fetchMock = vi.fn(
+      async (_u: string, _i?: RequestInit) => new Response(JSON.stringify({ refresh_token: "rt-fake" })),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const { auth, redirect, logs } = await iniciar();
     const r = await chamar(`${redirect.origin}/callback?state=${auth.searchParams.get("state")}&code=cod`);
@@ -105,7 +107,10 @@ describe("google:auth", () => {
   });
 
   it("sem refresh token na resposta, falha com mensagem e não imprime segredo", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 })),
+    );
     const { auth, redirect, logs, erros } = await iniciar();
     const r = await chamar(`${redirect.origin}/callback?state=${auth.searchParams.get("state")}&code=cod`);
     expect(r.status).toBe(500);

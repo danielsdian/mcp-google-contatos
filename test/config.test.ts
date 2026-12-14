@@ -5,7 +5,9 @@ import { loadGoogleConfig } from "../src/config.js";
 
 describe("Google", () => {
   it("exige as três variáveis", () => {
-    expect(loadGoogleConfig({ GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" })).toMatchObject({
+    expect(
+      loadGoogleConfig({ GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" }),
+    ).toMatchObject({
       clientId: "i",
       clientSecret: "s",
       refreshToken: "r",
@@ -29,8 +31,8 @@ describe("GOOGLE_CONTATOS_AUDITORIA_ARQUIVO", () => {
   it("é opcional e ignora espaços", () => {
     expect(loadGoogleConfig(base).auditoriaArquivo).toBeUndefined();
     expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_AUDITORIA_ARQUIVO: "  " }).auditoriaArquivo).toBeUndefined();
-    expect(loadGoogleConfig({ ...base, GOOGLE_CONTATOS_AUDITORIA_ARQUIVO: " /dados/auditoria.jsonl " }).auditoriaArquivo).toBe(
-      "/dados/auditoria.jsonl",
-    );
+    expect(
+      loadGoogleConfig({ ...base, GOOGLE_CONTATOS_AUDITORIA_ARQUIVO: " /dados/auditoria.jsonl " }).auditoriaArquivo,
+    ).toBe("/dados/auditoria.jsonl");
   });
 });

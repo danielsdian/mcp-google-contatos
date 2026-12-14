@@ -14,7 +14,10 @@ const CONTATO = {
   resourceName: "people/c1",
   etag: "etag-1",
   names: [{ displayName: "Joao Inquilino AP12" }],
-  phoneNumbers: [{ value: "(19) 8888-0002", type: "mobile" }, { value: "(19) 3333-0002", type: "home" }],
+  phoneNumbers: [
+    { value: "(19) 8888-0002", type: "mobile" },
+    { value: "(19) 3333-0002", type: "home" },
+  ],
   emailAddresses: [{ value: "antigo@exemplo.com.br" }],
 };
 
@@ -90,27 +93,35 @@ describe("atualizar contato", () => {
     ]);
 
     expect(eventos(linhas)).toEqual(["previa", "tentativa", "sucesso"]);
-    expect(linhas[2]).toMatchObject({ contato: "people/c1", metodo: "PATCH", campos: ["names", "phoneNumbers", "emailAddresses"] });
+    expect(linhas[2]).toMatchObject({
+      contato: "people/c1",
+      metodo: "PATCH",
+      campos: ["names", "phoneNumbers", "emailAddresses"],
+    });
     const texto = JSON.stringify(linhas);
     expect(texto).not.toContain("João");
     expect(texto).not.toContain("97777");
 
     // A mesma prévia não vale duas vezes.
-    await expect(w.atualizar({ ...PEDIDO, confirmar: true, idPrevia: previa.idPrevia })).rejects.toThrow("já foi usada");
+    await expect(w.atualizar({ ...PEDIDO, confirmar: true, idPrevia: previa.idPrevia })).rejects.toThrow(
+      "já foi usada",
+    );
   });
 
   it("recusa código errado ou contato alterado depois da prévia, sem gravar", async () => {
     const { w, fetch, linhas, previas } = writer();
     const previa = (await w.atualizar(PEDIDO)) as { idPrevia: string };
-    await expect(w.atualizar({ ...PEDIDO, nome: "Outro Nome", confirmar: true, idPrevia: previa.idPrevia })).rejects.toThrow(
-      "não corresponde",
-    );
+    await expect(
+      w.atualizar({ ...PEDIDO, nome: "Outro Nome", confirmar: true, idPrevia: previa.idPrevia }),
+    ).rejects.toThrow("não corresponde");
     await expect(w.atualizar({ ...PEDIDO, confirmar: true })).rejects.toThrow("idPrevia");
     expect(eventos(linhas)).toContain("recusada");
 
     // Mesmo pedido, mas o contato mudou no Google (outro etag) desde a prévia.
     const mudou = writer(googleFetch({ ...CONTATO, etag: "etag-2" }), previas);
-    await expect(mudou.w.atualizar({ ...PEDIDO, confirmar: true, idPrevia: previa.idPrevia })).rejects.toThrow("não corresponde");
+    await expect(mudou.w.atualizar({ ...PEDIDO, confirmar: true, idPrevia: previa.idPrevia })).rejects.toThrow(
+      "não corresponde",
+    );
     for (const f of [fetch, mudou.fetch]) {
       expect(f.mock.calls.some(([, i]) => i?.method === "PATCH")).toBe(false);
     }
@@ -118,7 +129,9 @@ describe("atualizar contato", () => {
 
   it("não grava quando nada muda e valida o id", async () => {
     const { w } = writer();
-    expect(await w.atualizar({ id: "people/c1", adicionarTelefones: ["19 98888-0002"] })).toMatchObject({ acao: "nada_a_gravar" });
+    expect(await w.atualizar({ id: "people/c1", adicionarTelefones: ["19 98888-0002"] })).toMatchObject({
+      acao: "nada_a_gravar",
+    });
     await expect(w.atualizar({ id: "people/../x", nome: "x" })).rejects.toThrow("inválido");
   });
 });
@@ -129,18 +142,28 @@ describe("atualizar contato: só o pedido muda", () => {
     const pedido = { id: "people/c1", nome: "  João Inquilino  " };
     const previa = (await w.atualizar(pedido)) as { idPrevia: string; campos_alterados: string[]; depois: unknown };
     expect(previa.campos_alterados).toEqual(["names"]);
-    expect(previa.depois).toMatchObject({ telefones: ["(19) 8888-0002", "(19) 3333-0002"], emails: ["antigo@exemplo.com.br"] });
+    expect(previa.depois).toMatchObject({
+      telefones: ["(19) 8888-0002", "(19) 3333-0002"],
+      emails: ["antigo@exemplo.com.br"],
+    });
     await w.atualizar({ ...pedido, confirmar: true, idPrevia: previa.idPrevia });
     const patch = fetch.mock.calls.find(([, i]) => i?.method === "PATCH")!;
     expect(new URL(patch[0]).searchParams.get("updatePersonFields")).toBe("names");
-    expect(JSON.parse(String(patch[1]?.body))).toEqual({ etag: "etag-1", names: [{ unstructuredName: "João Inquilino" }] });
+    expect(JSON.parse(String(patch[1]?.body))).toEqual({
+      etag: "etag-1",
+      names: [{ unstructuredName: "João Inquilino" }],
+    });
   });
 
   it("recusa nome vazio antes de ler ou gravar", async () => {
     const { w, fetch } = writer();
     await expect(w.atualizar({ id: "people/c1", nome: "   " })).rejects.toThrow("vazio");
     await expect(w.criar({ nome: " " })).rejects.toThrow("vazio");
-    expect(fetch.mock.calls.some(([, i]) => i?.method === "PATCH" || (i?.method === "POST" && !String(i?.body).includes("grant_type")))).toBe(false);
+    expect(
+      fetch.mock.calls.some(
+        ([, i]) => i?.method === "PATCH" || (i?.method === "POST" && !String(i?.body).includes("grant_type")),
+      ),
+    ).toBe(false);
   });
 
   function comResposta(status: number, corpo: string) {
@@ -187,7 +210,11 @@ describe("criar contato", () => {
       phoneNumbers: [{ value: "+5519944440006", type: "mobile" }],
       emailAddresses: [{ value: "ze@exemplo.com.br" }],
     });
-    expect(linhas.at(-1)).toMatchObject({ evento: "sucesso", contato: "people/c9", ferramenta: "criar_contato_google" });
+    expect(linhas.at(-1)).toMatchObject({
+      evento: "sucesso",
+      contato: "people/c9",
+      ferramenta: "criar_contato_google",
+    });
   });
 
   it("recusa telefone ou e-mail inválido", async () => {
@@ -237,12 +264,18 @@ describe("prévia", () => {
   it("falha no arquivo de auditoria impede a gravação", async () => {
     const fetch = googleFetch();
     let chamadas = 0;
-    const auditoria = new Auditoria("/caminho/auditoria.jsonl", () => {}, () => {
-      if (chamadas++ > 0) throw new Error("disco cheio");
-    });
+    const auditoria = new Auditoria(
+      "/caminho/auditoria.jsonl",
+      () => {},
+      () => {
+        if (chamadas++ > 0) throw new Error("disco cheio");
+      },
+    );
     const w = new GoogleContactsWriter(new GoogleContactsClient(CFG, fetch), 1000, fetch, auditoria);
     const { idPrevia } = (await w.criar({ nome: "Zé" })) as { idPrevia: string };
     await expect(w.criar({ nome: "Zé", confirmar: true, idPrevia })).rejects.toThrow("disco cheio");
-    expect(fetch.mock.calls.some(([, i]) => i?.method === "POST" && !String(i?.body).includes("grant_type"))).toBe(false);
+    expect(fetch.mock.calls.some(([, i]) => i?.method === "POST" && !String(i?.body).includes("grant_type"))).toBe(
+      false,
+    );
   });
 });

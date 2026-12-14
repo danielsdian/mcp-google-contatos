@@ -11,7 +11,12 @@
  * nomes, telefones ou e-mails.
  */
 
-import { AuditoriaEscrita, type Escritor, type EventoAuditoria, type RegistroBase } from "@mcp-imobiliarias/core/escrita.js";
+import {
+  AuditoriaEscrita,
+  type Escritor,
+  type EventoAuditoria,
+  type RegistroBase,
+} from "@mcp-imobiliarias/core/escrita.js";
 
 export type { Escritor, EventoAuditoria };
 

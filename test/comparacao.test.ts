@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
 import { describe, expect, it, vi } from "vitest";
-import { compararComErp } from "../src/comparacao.js";
 import { GoogleContactsClient } from "../src/client.js";
+import { compararComErp } from "../src/comparacao.js";
 import { googleContactsTools } from "../src/tools.js";
 
 const AGENDA = [
@@ -12,8 +12,16 @@ const AGENDA = [
     phoneNumbers: [{ value: "+55 19 99999-0001" }],
     emailAddresses: [{ value: "Maria@Exemplo.com.br" }],
   },
-  { resourceName: "people/c2", names: [{ displayName: "João Inquilino AP12" }], phoneNumbers: [{ value: "19 8888-0002" }] },
-  { resourceName: "people/c3", names: [{ displayName: "Ana Lima" }], emailAddresses: [{ value: "ana@exemplo.com.br" }] },
+  {
+    resourceName: "people/c2",
+    names: [{ displayName: "João Inquilino AP12" }],
+    phoneNumbers: [{ value: "19 8888-0002" }],
+  },
+  {
+    resourceName: "people/c3",
+    names: [{ displayName: "Ana Lima" }],
+    emailAddresses: [{ value: "ana@exemplo.com.br" }],
+  },
   { resourceName: "people/c4", names: [{ displayName: "Pedro Dias" }], phoneNumbers: [{ value: "(11) 97777-0003" }] },
   { resourceName: "people/c5", names: [{ displayName: "Pedro Dias (2)" }], phoneNumbers: [{ value: "11977770003" }] },
   { resourceName: "people/c6", names: [{ displayName: "Carla Nunes" }], phoneNumbers: [{ value: "(21) 96666-0004" }] },
@@ -33,7 +41,13 @@ describe("compararComErp", () => {
       AGENDA,
     );
 
-    expect(r.resumo).toMatchObject({ pessoas_erp: 6, iguais: 1, divergentes: 4, ausentes_no_google: 1, contatos_google_lidos: 6 });
+    expect(r.resumo).toMatchObject({
+      pessoas_erp: 6,
+      iguais: 1,
+      divergentes: 4,
+      ausentes_no_google: 1,
+      contatos_google_lidos: 6,
+    });
     const por = Object.fromEntries(r.itens.map((i) => [i.erp.id, i]));
     // Iguais ficam de fora por padrão.
     expect(por[1]).toBeUndefined();
@@ -55,7 +69,11 @@ describe("compararComErp", () => {
     expect(por[4].avisos?.join(" ")).toContain("duplicados");
 
     // Só o nome bate: precisa de confirmação.
-    expect(por[5]).toMatchObject({ situacao: "divergente", encontrado_por: ["nome"], telefones_so_no_google: ["+5521966660004"] });
+    expect(por[5]).toMatchObject({
+      situacao: "divergente",
+      encontrado_por: ["nome"],
+      telefones_so_no_google: ["+5521966660004"],
+    });
 
     expect(por[6]).toMatchObject({
       situacao: "ausente_no_google",
@@ -80,7 +98,10 @@ describe("comparar_contatos_erp_google", () => {
       const pagina = token ? [AGENDA[1]] : [AGENDA[0]];
       return new Response(JSON.stringify({ connections: pagina, nextPageToken: token ? undefined : "p2" }));
     });
-    const client = new GoogleContactsClient({ clientId: "i", clientSecret: "s", refreshToken: "r", timeoutMs: 1000 }, fetch);
+    const client = new GoogleContactsClient(
+      { clientId: "i", clientSecret: "s", refreshToken: "r", timeoutMs: 1000 },
+      fetch,
+    );
     const tool = googleContactsTools(client).find((t) => t.name === "comparar_contatos_erp_google")!;
     const r = (await tool.run({ pessoas: [{ nome: "João Inquilino AP12", telefones: ["19 98888-0002"] }] })) as {
       resumo: { iguais: number; contatos_google_lidos: number; agenda_lida_inteira: boolean };
