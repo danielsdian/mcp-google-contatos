@@ -16,6 +16,14 @@ export function createGoogleServer(
   fetchImpl?: FetchLike,
   auditoria?: Auditoria,
 ): McpServer {
+  return fabricaGoogle(config, fetchImpl, auditoria)();
+}
+
+/**
+ * Prepara cliente (com o access token em memória) e escrita (prévias e auditoria) uma vez só e
+ * devolve a fábrica de servidores MCP: no HTTP, um servidor novo por requisição usa as mesmas peças.
+ */
+export function fabricaGoogle(config: GoogleServerConfig, fetchImpl?: FetchLike, auditoria?: Auditoria): () => McpServer {
   const client = new GoogleContactsClient(config, fetchImpl);
   const escrita = config.escrita
     ? new GoogleContactsWriter(client, config.timeoutMs, fetchImpl, auditoria ?? new Auditoria(config.auditoriaArquivo))
@@ -27,12 +35,13 @@ export function createGoogleServer(
     ? leitura +
       " Escrita ligada (criar e atualizar, sem exclusão), sempre com prévia e aprovação do usuário."
     : leitura + " Somente leitura.";
-  return createMcpServer(
-    {
-      name: GOOGLE_SERVER_NAME,
-      instructions: instrucoes,
-      tools: googleContactsTools(client, escrita),
-    },
-    config,
-  );
+  return () =>
+    createMcpServer(
+      {
+        name: GOOGLE_SERVER_NAME,
+        instructions: instrucoes,
+        tools: googleContactsTools(client, escrita),
+      },
+      config,
+    );
 }
