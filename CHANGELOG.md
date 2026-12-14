@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.4](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.3...google-contatos-v2.1.4) (2026-12-14)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.5.2 to 0.6.0
+
 ## [2.1.3](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.2...google-contatos-v2.1.3) (2026-12-14)
 
 
