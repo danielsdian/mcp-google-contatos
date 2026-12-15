@@ -33,7 +33,8 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "buscar_contatos_google",
       title: "Buscar contatos no Google",
-      description: "Busca na agenda do Google por nome, telefone, e-mail ou empresa.",
+      description:
+        "Busca contatos na agenda do Google por nome, telefone, e-mail ou empresa e devolve os campos simplificados mais úteis. Use listar_contatos_google para percorrer toda a agenda e detalhar_contato_google para buscar campos completos.",
       inputShape: {
         busca: z.string().min(1).max(200).describe("Nome, telefone, e-mail ou empresa."),
         limite: z.number().int().min(1).max(30).optional().describe("Padrão: 20."),
@@ -48,7 +49,8 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "listar_contatos_google",
       title: "Listar contatos do Google",
-      description: "Contatos da agenda, dos alterados mais recentemente; continue com proximaPagina.",
+      description:
+        "Lista contatos da agenda em páginas, começando pelos alterados mais recentemente, com nome, telefone, e-mail e próximo token. Continue com proximaPagina; use buscar_contatos_google para uma pesquisa textual.",
       inputShape: {
         porPagina: z.number().int().min(1).max(200).optional().describe("Padrão: 100."),
         proximaPagina: z.string().max(500).optional().describe("Da chamada anterior."),
@@ -68,7 +70,8 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "detalhar_contato_google",
       title: "Detalhar contato do Google",
-      description: 'Todos os dados de um contato, pelo id ("people/...") devolvido na busca ou na listagem.',
+      description:
+        'Retorna todos os dados disponíveis de um contato pelo ID "people/..." obtido na busca ou listagem. Use buscar_contatos_google para localizar o ID e comparar_contatos_erp_google para analisar divergências.',
       inputShape: {
         id: z
           .string()
@@ -80,7 +83,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "comparar_contatos_erp_google",
       title: "Comparar contatos do ERP com o Google",
-      description: `Divergências entre pessoas do ERP e a agenda do Google. Leia as pessoas com listar_pessoas e envie nome, telefones e e-mails (até ${MAX_PESSOAS_COMPARACAO} por vez). Casa por telefone (sem formatação, DDI ou nono dígito), e-mail ou nome. Por pessoa: situacao (divergente, ausente_no_google, igual), contato achado, o que falta no Google e avisos. Só lê.`,
+      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com a agenda do Google e retorna divergências por telefone, e-mail ou nome. Use listar_pessoas primeiro e esta ferramenta para situacoes divergente, ausente_no_google ou igual; envie apenas os dados necessários.`,
       inputShape: {
         pessoas: z
           .array(pessoaErp)
