@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.0...google-contatos-v2.2.1) (2026-12-14)
+
+
+### Corrigido
+
+* **google:** documenta a verificação da extensão .mcpb com a proveniência SLSA ([#105](https://github.com/danielsdian/mcp-imobiliarias/issues/105)) ([fbe1aee](https://github.com/danielsdian/mcp-imobiliarias/commit/fbe1aee2efa98c7d02c155bd0a24cfb86c4ae37de49e01f1a7a430699abf3452))
+
 ## [2.2.0](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.1.4...google-contatos-v2.2.0) (2026-12-14)
 
 
