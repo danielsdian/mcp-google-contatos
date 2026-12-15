@@ -19,6 +19,13 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { GOOGLE_SCOPE, GOOGLE_SCOPE_ESCRITA } from "./client.js";
 
+function sanitizarLog(valor: unknown): string {
+  return String(valor ?? "")
+    .replace(/[\r\n\t]/g, " ")
+    .trim()
+    .slice(0, 200);
+}
+
 const escrita = process.argv.includes("--escrita");
 const scope = escrita ? GOOGLE_SCOPE_ESCRITA : GOOGLE_SCOPE;
 
@@ -42,7 +49,8 @@ const server = createServer(async (req, res) => {
   const code = url.searchParams.get("code");
   if (url.searchParams.get("state") !== state || !code) {
     res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }).end("Autorização inválida ou cancelada.");
-    console.error("Autorização inválida ou cancelada:", url.searchParams.get("error") ?? "state diferente");
+    const motivo = sanitizarLog(url.searchParams.get("error") ?? "state diferente");
+    console.error("Autorização inválida ou cancelada:", motivo);
     server.close();
     process.exitCode = 1;
     return;
@@ -64,7 +72,8 @@ const server = createServer(async (req, res) => {
 
   if (!data.refresh_token) {
     res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" }).end("Falhou. Veja o terminal.");
-    console.error("O Google não devolveu refresh token:", data.error, data.error_description ?? "");
+    const detalheErro = sanitizarLog([data.error, data.error_description].filter(Boolean).join(" - "));
+    console.error("O Google não devolveu refresh token:", detalheErro || "sem detalhes");
     process.exitCode = 1;
   } else {
     res
