@@ -76,10 +76,11 @@ const server = createServer(async (req, res) => {
     console.error("O Google não devolveu refresh token:", detalheErro || "sem detalhes");
     process.exitCode = 1;
   } else {
+    const refreshToken = data.refresh_token.replace(/[\r\n\t]/g, "").trim();
     res
       .writeHead(200, { "Content-Type": "text/plain; charset=utf-8" })
       .end("Pronto! Pode fechar esta aba e voltar ao terminal.");
-    console.log(`\nGOOGLE_REFRESH_TOKEN=${data.refresh_token}`);
+    console.log(`\nGOOGLE_REFRESH_TOKEN=${refreshToken}`);
     console.log(
       `\nGuarde esse valor como segredo (não faça commit). Ele dá acesso de ${escrita ? "leitura e escrita" : "leitura"} aos contatos.`,
     );
