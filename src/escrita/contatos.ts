@@ -83,7 +83,13 @@ function nomeParaGravar(nome: string): string {
 
 function emailParaGravar(texto: string): string {
   const e = normalizarEmail(texto);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new ApiError(`"${texto}" não parece um e-mail.`);
+  const partes = e.split("@");
+  const local = partes[0] ?? "";
+  const dominio = partes[1] ?? "";
+  const ponto = dominio.indexOf(".");
+  if (partes.length !== 2 || !local || ponto <= 0 || ponto >= dominio.length - 1 || /\s/.test(e)) {
+    throw new ApiError(`"${texto}" não parece um e-mail.`);
+  }
   return e;
 }
 
