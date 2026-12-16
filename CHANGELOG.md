@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.1...google-contatos-v2.2.2) (2026-12-16)
+
+
+### Corrigido
+
+* **google:** descrições no padrão TDQS e aviso de duplicados na criação ([#160](https://github.com/danielsdian/mcp-imobiliarias/issues/160)) ([9aca99f](https://github.com/danielsdian/mcp-imobiliarias/commit/9aca99f76a8cfae99d0ceecbd8479dfeb9f00b39cbfb48b3097206cd36c5947b))
+
 ## [2.2.1](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.0...google-contatos-v2.2.1) (2026-12-14)
 
 
