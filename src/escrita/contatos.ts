@@ -93,6 +93,9 @@ function emailParaGravar(texto: string): string {
   return e;
 }
 
+/** Buscas por telefone ou e-mail na prévia de criação: no máximo estas, para não pesar na cota da People API. */
+const MAX_BUSCAS_DUPLICADOS = 6;
+
 const resumo = (p: PessoaEditavel) => ({
   nome: p.names?.[0]?.displayName ?? p.names?.[0]?.unstructuredName,
   telefones: (p.phoneNumbers ?? []).map((t) => t.value).filter(Boolean),
@@ -289,6 +292,29 @@ export class GoogleContactsWriter {
     return { acao: "gravado", contato: simplificarContato(gravado), avisos };
   }
 
+  /**
+   * Contatos que já têm algum dos telefones ou e-mails do novo contato (busca do Google conferida pela
+   * normalização). Só leitura; a busca do Google pode levar alguns minutos para ver contatos recém-gravados.
+   */
+  private async possiveisDuplicados(telefones: string[], emails: string[]): Promise<Record<string, unknown>[]> {
+    const termos = [...telefones, ...emails].slice(0, MAX_BUSCAS_DUPLICADOS);
+    const alvoTel = telefones.map((t) => normalizarTelefone(t)).filter((t) => t !== undefined);
+    const achados = new Map<string, Record<string, unknown>>();
+    for (const termo of termos) {
+      const r = (await this.client.buscar(termo, 10)) as { results?: Array<{ person?: PessoaEditavel }> };
+      for (const { person } of r.results ?? []) {
+        if (!person?.resourceName || achados.has(person.resourceName)) continue;
+        const mesmoTel = (person.phoneNumbers ?? []).some((t) => {
+          const n = normalizarTelefone(t.value ?? "");
+          return n !== undefined && alvoTel.some((a) => mesmoTelefone(a, n));
+        });
+        const mesmoEmail = (person.emailAddresses ?? []).some((e) => emails.includes(normalizarEmail(e.value ?? "")));
+        if (mesmoTel || mesmoEmail) achados.set(person.resourceName, { id: person.resourceName, ...resumo(person) });
+      }
+    }
+    return [...achados.values()];
+  }
+
   async criar(p: PedidoCriacao): Promise<unknown> {
     const nome = nomeParaGravar(p.nome);
     const corpo: PessoaEditavel = { names: [{ unstructuredName: nome }] };
@@ -301,6 +327,7 @@ export class GoogleContactsWriter {
     const rota = "people:createContact";
     const campos = Object.keys(corpo);
     if (p.confirmar !== true) {
+      const duplicados = await this.possiveisDuplicados(telefones, emails);
       const { idPrevia, expiraEm } = this.previas.emitir(ferramenta, corpo);
       this.auditoria.registrar({
         evento: "previa",
@@ -313,9 +340,13 @@ export class GoogleContactsWriter {
       return {
         acao: "previa",
         novo_contato: { nome, telefones, emails },
+        possiveis_duplicados: duplicados,
         idPrevia,
         expiraEm,
-        proximo_passo: `Confira antes com buscar_contatos_google se o contato já não existe. ${PROXIMO_PASSO}`,
+        proximo_passo: duplicados.length
+          ? "Já há contato com este telefone ou e-mail: mostre-o ao usuário e prefira atualizar_contato_google. " +
+            `Só crie outro se ele pedir. ${PROXIMO_PASSO}`
+          : PROXIMO_PASSO,
       };
     }
     const url = `${PEOPLE_BASE_URL}/people:createContact?personFields=names,phoneNumbers,emailAddresses`;

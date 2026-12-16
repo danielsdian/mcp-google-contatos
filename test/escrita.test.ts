@@ -198,9 +198,11 @@ describe("criar contato", () => {
   it("prévia, depois POST em people:createContact com o código", async () => {
     const { w, fetch, linhas } = writer();
     const pedido = { nome: "Zé Novo", telefones: ["(19) 94444-0006"], emails: ["ze@exemplo.com.br"] };
-    const previa = (await w.criar(pedido)) as { acao: string; idPrevia: string };
+    const previa = (await w.criar(pedido)) as { acao: string; idPrevia: string; possiveis_duplicados: unknown[] };
     expect(previa.acao).toBe("previa");
-    expect(fetch).not.toHaveBeenCalled();
+    // A prévia só lê (busca de duplicados por GET); nada é gravado.
+    expect(fetch.mock.calls.every(([u, i]) => !i?.method || i.method === "GET" || u.includes("oauth2"))).toBe(true);
+    expect(previa.possiveis_duplicados).toEqual([]);
 
     await w.criar({ ...pedido, confirmar: true, idPrevia: previa.idPrevia });
     const post = fetch.mock.calls.find(([, i]) => i?.method === "POST" && !String(i?.body).includes("grant_type"))!;
@@ -215,6 +217,29 @@ describe("criar contato", () => {
       contato: "people/c9",
       ferramenta: "criar_contato_google",
     });
+  });
+
+  it("a prévia aponta contato que já tem o mesmo telefone ou e-mail", async () => {
+    const existente = {
+      resourceName: "people/c7",
+      names: [{ displayName: "Zé Antigo" }],
+      phoneNumbers: [{ value: "(19) 4444-0006" }], // sem o nono dígito: mesmo número
+      emailAddresses: [{ value: "outro@exemplo.com.br" }],
+    };
+    const fetch = vi.fn(async (url: string) => {
+      if (url.startsWith("https://oauth2.googleapis.com/token")) {
+        return new Response(JSON.stringify({ access_token: "at", expires_in: 3600 }));
+      }
+      const q = new URL(url).searchParams.get("query");
+      return new Response(JSON.stringify({ results: q ? [{ person: existente }, { person: CONTATO }] : [] }));
+    });
+    const { w } = writer(fetch);
+    const previa = (await w.criar({ nome: "Zé Novo", telefones: ["(19) 94444-0006"] })) as {
+      possiveis_duplicados: Array<{ id: string }>;
+      proximo_passo: string;
+    };
+    expect(previa.possiveis_duplicados.map((d) => d.id)).toEqual(["people/c7"]);
+    expect(previa.proximo_passo).toContain("atualizar_contato_google");
   });
 
   it("recusa telefone ou e-mail inválido", async () => {

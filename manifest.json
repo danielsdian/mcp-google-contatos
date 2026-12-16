@@ -28,7 +28,8 @@
         "GOOGLE_CLIENT_SECRET": "${user_config.client_secret}",
         "GOOGLE_REFRESH_TOKEN": "${user_config.refresh_token}",
         "GOOGLE_CONTATOS_ESCRITA": "${user_config.escrita}",
-        "GOOGLE_CONTATOS_AUDITORIA_ARQUIVO": "${user_config.auditoria_arquivo}"
+        "GOOGLE_CONTATOS_AUDITORIA_ARQUIVO": "${user_config.auditoria_arquivo}",
+        "GOOGLE_CONTATOS_DESCRICAO": "${user_config.descricao}"
       }
     }
   },
@@ -81,6 +82,12 @@
       "type": "string",
       "title": "Arquivo de auditoria",
       "description": "Caminho do arquivo JSON Lines da auditoria das escritas (opcional).",
+      "required": false
+    },
+    "descricao": {
+      "type": "string",
+      "title": "Descrição da agenda",
+      "description": "Frase sobre esta agenda nas instruções ao Claude (ex.: agenda pessoal). Vazio = sem frase.",
       "required": false
     }
   }

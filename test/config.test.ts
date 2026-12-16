@@ -36,3 +36,19 @@ describe("GOOGLE_CONTATOS_AUDITORIA_ARQUIVO", () => {
     ).toBe("/dados/auditoria.jsonl");
   });
 });
+
+describe("GOOGLE_CONTATOS_DESCRICAO", () => {
+  const base = { GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REFRESH_TOKEN: "r" };
+  it("é opcional e entra no começo das instruções", async () => {
+    expect(loadGoogleConfig(base).descricao).toBeUndefined();
+    const config = loadGoogleConfig({ ...base, GOOGLE_CONTATOS_DESCRICAO: " Agenda pessoal. " });
+    expect(config.descricao).toBe("Agenda pessoal.");
+    const { createGoogleServer } = await import("../src/server.js");
+    const { Client, InMemoryTransport } = await import("@modelcontextprotocol/client");
+    const server = createGoogleServer(config);
+    const client = new Client({ name: "teste", version: "0.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    expect(client.getInstructions()).toMatch(/^Agenda pessoal\. Agenda do Google Contatos/);
+  });
+});

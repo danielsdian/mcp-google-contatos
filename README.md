@@ -80,6 +80,7 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 | `GOOGLE_CLIENT_ID` | | Client ID OAuth (App para computador) |
 | `GOOGLE_CLIENT_SECRET` | | Client secret OAuth |
 | `GOOGLE_REFRESH_TOKEN` | | Gerado com `npm run google:auth` (ou `npm run google:auth -- --escrita` para gravar) |
+| `GOOGLE_CONTATOS_DESCRICAO` | | Frase sobre esta agenda no início das instruções ao Claude, útil com mais de uma agenda ligada (ex.: `Agenda pessoal do dono da conta.`) |
 | `GOOGLE_CONTATOS_ESCRITA` | `false` | `true` liga `criar_contato_google` e `atualizar_contato_google` (exige token com escopo de escrita) |
 | `GOOGLE_CONTATOS_AUDITORIA_ARQUIVO` | | Arquivo onde a auditoria das escritas é acrescentada (JSON Lines), além do stderr |
 | `MCP_TIMEOUT_MS` | `20000` | Tempo máximo de espera por resposta |

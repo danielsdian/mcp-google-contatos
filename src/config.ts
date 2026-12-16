@@ -14,6 +14,8 @@ export type GoogleServerConfig = CommonConfig &
     escrita: boolean;
     /** Arquivo JSON Lines onde a auditoria das escritas é acrescentada (GOOGLE_CONTATOS_AUDITORIA_ARQUIVO). */
     auditoriaArquivo?: string;
+    /** Frase sobre esta agenda nas instruções ao Claude (GOOGLE_CONTATOS_DESCRICAO), para quem liga mais de uma. */
+    descricao?: string;
   };
 
 function parseEscrita(raw: string | undefined): boolean {
@@ -36,5 +38,6 @@ export function loadGoogleConfig(env: Env = process.env): GoogleServerConfig {
     refreshToken,
     escrita: parseEscrita(env.GOOGLE_CONTATOS_ESCRITA),
     auditoriaArquivo: env.GOOGLE_CONTATOS_AUDITORIA_ARQUIVO?.trim() || undefined,
+    descricao: env.GOOGLE_CONTATOS_DESCRICAO?.trim() || undefined,
   };
 }
