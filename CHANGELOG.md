@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.3](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.2...google-contatos-v2.2.3) (2026-12-18)
+
+
+### Corrigido
+
+* **google-contatos:** republica release como imutável e com attestation ([#172](https://github.com/danielsdian/mcp-imobiliarias/issues/172)) ([4685b7a](https://github.com/danielsdian/mcp-imobiliarias/commit/4685b7aacef03461edeb26069db5e620f695647db940d063f400ade741764be3))
+
 ## [2.2.2](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.1...google-contatos-v2.2.2) (2026-12-16)
 
 
