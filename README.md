@@ -15,8 +15,8 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 | `listar_contatos_google` | Lista a agenda, dos alterados mais recentemente para os mais antigos |
 | `detalhar_contato_google` | Todos os dados de um contato |
 | `comparar_contatos_erp_google` | Relatório de divergências entre as pessoas do ERP e a agenda do Google |
-| `atualizar_contato_google` | Só com escrita ligada: troca o nome e adiciona ou remove telefones e e-mails de um contato, com prévia e confirmação |
-| `criar_contato_google` | Só com escrita ligada: cria um contato com nome, telefones e e-mails, com prévia e confirmação |
+| `atualizar_contato_google` | Só com escrita ligada: troca o nome, adiciona ou remove telefones e e-mails e acrescenta observação e marcador a um contato, com prévia e confirmação |
+| `criar_contato_google` | Só com escrita ligada: cria um contato com nome, telefones, e-mails, observação e marcador, com prévia e confirmação |
 
 ### Comparar com o ERP
 
@@ -48,6 +48,7 @@ Como funciona:
 - **Prévia e confirmação.** A primeira chamada só lê o contato e devolve o antes e o depois, com um `idPrevia`. O Claude mostra a prévia e só grava se você aprovar, chamando de novo com `confirmar: true` e o `idPrevia`. Ele vale 15 minutos e uma vez só; se o contato mudar no Google entre a prévia e a confirmação, ou se o pedido for diferente da prévia, nada é gravado. É o mesmo modelo da escrita do ERP.
 - **Aprovação no Claude.** As duas ferramentas são marcadas como de escrita (`readOnlyHint: false`), então o Claude pede sua autorização antes de usá-las, além da confirmação da prévia.
 - **Auditoria.** Prévia, tentativa e resultado de cada gravação vão para o log do conector (stderr, linhas `[auditoria]` em JSON) com data, ferramenta, id do contato, nomes dos campos e um hash do corpo, sem os valores. Com `GOOGLE_CONTATOS_AUDITORIA_ARQUIVO`, também são acrescentados a esse arquivo (permissão 600); se ele não puder ser escrito, nada é gravado no Google.
+- **Observação e marcador só se acrescentam.** A observação nova vai no fim das observações que o contato já tem, e o marcador entra junto dos que ele já tem; nenhum dos dois é apagado. O marcador precisa existir na agenda: crie-o antes no Google Contatos, porque o conector não cria marcadores. Use-os para identificar um lote gravado pelo Claude (ex.: um marcador "ERP" e o id do ERP na observação).
 - **Telefones** novos são gravados em E.164 (`+5519999990000`); um número que já está no contato, mesmo em outro formato ou sem o nono dígito, não é duplicado.
 
 ## 🔑 Configuração (uma vez)

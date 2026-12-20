@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
 /**
- * Ferramentas do Google Contatos. Somente leitura.
+ * Ferramentas do Google Contatos: leitura e, com GOOGLE_CONTATOS_ESCRITA=true, criar e atualizar contatos.
  */
 
 import type { ToolDefinition } from "@mcp-imobiliarias/core/tool.js";
@@ -108,6 +108,8 @@ const confirmacao = {
   confirmar: z.boolean().optional().describe("true grava; só após o 'sim' do usuário à prévia."),
   idPrevia: z.string().max(80).optional().describe("Da prévia; exigido com confirmar."),
 };
+const observacao = (o: string) => z.string().min(1).max(500).optional().describe(o);
+const marcador = z.string().min(1).max(100).optional().describe("Nome de um marcador que já existe na agenda.");
 const telefones = (o: string) => z.array(z.string().min(8).max(40)).max(5).optional().describe(o);
 const emails = (o: string) => z.array(z.string().min(3).max(200)).max(5).optional().describe(o);
 
@@ -122,8 +124,8 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
       name: "atualizar_contato_google",
       title: "Atualizar contato do Google",
       description:
-        "Corrige um contato existente: troca o nome e adiciona ou remove telefones (E.164) e e-mails; o resto " +
-        "fica igual. Sem desfazer: telefone removido só volta se adicionado. Pessoa nova: criar_contato_google. " +
+        "Corrige um contato: troca o nome, adiciona ou remove telefones (E.164) e e-mails, acrescenta observação " +
+        "e marcador; o resto não muda. Telefone removido só volta se readicionado. Novo: criar_contato_google. " +
         REGRA_CONFIRMACAO,
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
       inputShape: {
@@ -136,6 +138,8 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
         removerTelefones: telefones("Telefones a tirar do contato (comparados sem formatação)."),
         adicionarEmails: emails("E-mails a acrescentar."),
         removerEmails: emails("E-mails a tirar do contato."),
+        acrescentarObservacao: observacao("Texto a acrescentar no fim das observações (ex.: nome antigo)."),
+        marcador,
         ...confirmacao,
       },
       run: async (a) => escrita.atualizar(a as unknown as PedidoAtualizacao),
@@ -144,7 +148,7 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
       name: "criar_contato_google",
       title: "Criar contato no Google",
       description:
-        "Cria um contato novo com nome, telefones e e-mails (ex.: ausente_no_google na comparação). A prévia " +
+        "Cria um contato com nome, telefones, e-mails, observação e marcador (ex.: ausente_no_google). A prévia " +
         "lista possiveis_duplicados com o mesmo telefone ou e-mail; havendo, prefira atualizar_contato_google. " +
         REGRA_CONFIRMACAO,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
@@ -152,6 +156,8 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
         nome: z.string().min(1).max(200).describe("Nome completo do contato."),
         telefones: telefones("Telefones do contato."),
         emails: emails("E-mails do contato."),
+        observacao: observacao("Observação do contato (ex.: id no ERP)."),
+        marcador,
         ...confirmacao,
       },
       run: async (a) => escrita.criar(a as unknown as PedidoCriacao),

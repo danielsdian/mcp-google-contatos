@@ -152,7 +152,23 @@ export class GoogleContactsClient {
     if (!RESOURCE_NAME.test(resourceName)) {
       throw new ApiError(`resourceName inválido: "${resourceName}". Use o valor "people/..." devolvido pela busca.`);
     }
-    return this.get(`/${resourceName}`, { personFields: "names,phoneNumbers,emailAddresses,organizations" });
+    return this.get(`/${resourceName}`, {
+      personFields: "names,phoneNumbers,emailAddresses,organizations,biographies,memberships",
+    });
+  }
+
+  /**
+   * Resource name ("contactGroups/...") do marcador criado pelo usuário com esse nome (sem diferenciar
+   * maiúsculas), ou undefined se não existir. Só leitura: o conector não cria marcadores.
+   */
+  async marcadorPorNome(nome: string): Promise<string | undefined> {
+    const alvo = nome.trim().toLocaleLowerCase("pt-BR");
+    const r = (await this.get("/contactGroups", { groupFields: "name,groupType", pageSize: 1000 })) as {
+      contactGroups?: Array<{ resourceName?: string; name?: string; groupType?: string }>;
+    };
+    return (r.contactGroups ?? []).find(
+      (g) => g.groupType === "USER_CONTACT_GROUP" && g.name?.trim().toLocaleLowerCase("pt-BR") === alvo,
+    )?.resourceName;
   }
 }
 

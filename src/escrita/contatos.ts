@@ -2,7 +2,8 @@
 // Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
 /**
  * Escrita no Google Contatos: criar um contato e atualizar nome, telefones e e-mails
- * de um contato existente. Desligada por padrão (GOOGLE_CONTATOS_ESCRITA=true liga) e
+ * de um contato existente, acrescentando observação e marcador (decisão do mantenedor,
+ * 17/12/2026: observação e marcador só se acrescentam, nunca se apagam). Desligada por padrão (GOOGLE_CONTATOS_ESCRITA=true liga) e
  * exige um refresh token com o escopo .../auth/contacts.
  *
  * Segue o modelo de escrita do repositório (regra 1 do AGENTS.md da raiz):
@@ -25,7 +26,7 @@ import { hashConteudo, Previas } from "./previa.js";
 
 const SERVICE = "O Google Contatos";
 /** Campos que a escrita pode alterar (updatePersonFields). */
-export type CampoEditavel = "names" | "phoneNumbers" | "emailAddresses";
+export type CampoEditavel = "names" | "phoneNumbers" | "emailAddresses" | "biographies" | "memberships";
 
 interface Telefone {
   value?: string;
@@ -37,12 +38,23 @@ interface Email {
   type?: string;
   [k: string]: unknown;
 }
+interface Biografia {
+  value?: string;
+  contentType?: string;
+  [k: string]: unknown;
+}
+interface Associacao {
+  contactGroupMembership?: { contactGroupResourceName?: string; [k: string]: unknown };
+  [k: string]: unknown;
+}
 interface PessoaEditavel {
   resourceName?: string;
   etag?: string;
   names?: Array<{ displayName?: string; unstructuredName?: string; [k: string]: unknown }>;
   phoneNumbers?: Telefone[];
   emailAddresses?: Email[];
+  biographies?: Biografia[];
+  memberships?: Associacao[];
 }
 
 export interface PedidoAtualizacao {
@@ -52,6 +64,8 @@ export interface PedidoAtualizacao {
   removerTelefones?: string[];
   adicionarEmails?: string[];
   removerEmails?: string[];
+  acrescentarObservacao?: string;
+  marcador?: string;
   confirmar?: boolean;
   idPrevia?: string;
 }
@@ -60,6 +74,8 @@ export interface PedidoCriacao {
   nome: string;
   telefones?: string[];
   emails?: string[];
+  observacao?: string;
+  marcador?: string;
   confirmar?: boolean;
   idPrevia?: string;
 }
@@ -93,13 +109,28 @@ function emailParaGravar(texto: string): string {
   return e;
 }
 
+/** Observação sem espaços nas pontas; vazia é recusada. */
+function observacaoParaGravar(texto: string): string {
+  const t = texto.trim();
+  if (!t) throw new ApiError("A observação não pode ficar vazia.");
+  return t;
+}
+
+/** Grupo do sistema que faz o contato aparecer em "Contatos"; vai junto do marcador na criação. */
+const MEUS_CONTATOS = "contactGroups/myContacts";
+const associacao = (grupo: string): Associacao => ({ contactGroupMembership: { contactGroupResourceName: grupo } });
+const grupoDe = (a: Associacao) => a.contactGroupMembership?.contactGroupResourceName;
+
 /** Buscas por telefone ou e-mail na prévia de criação: no máximo estas, para não pesar na cota da People API. */
 const MAX_BUSCAS_DUPLICADOS = 6;
+/** Campos devolvidos pelo Google depois de gravar. */
+const CAMPOS_RESPOSTA = "names,phoneNumbers,emailAddresses,biographies";
 
 const resumo = (p: PessoaEditavel) => ({
   nome: p.names?.[0]?.displayName ?? p.names?.[0]?.unstructuredName,
   telefones: (p.phoneNumbers ?? []).map((t) => t.value).filter(Boolean),
   emails: (p.emailAddresses ?? []).map((e) => e.value).filter(Boolean),
+  observacoes: p.biographies?.[0]?.value || undefined,
 });
 
 export class GoogleContactsWriter {
@@ -110,6 +141,19 @@ export class GoogleContactsWriter {
     private readonly auditoria: Auditoria = new Auditoria(),
     private readonly previas: Previas = new Previas(),
   ) {}
+
+  /** Resource name do marcador pedido; recusa se ele não existir (o conector não cria marcadores). */
+  private async grupoDoMarcador(nome: string): Promise<string> {
+    const n = nome.trim();
+    if (!n) throw new ApiError("O nome do marcador não pode ficar vazio.");
+    const grupo = await this.client.marcadorPorNome(n);
+    if (!grupo) {
+      throw new ApiError(
+        `O marcador "${n}" não existe nesta agenda. Crie-o no Google Contatos e gere a prévia de novo.`,
+      );
+    }
+    return grupo;
+  }
 
   private async enviar(method: "POST" | "PATCH", url: string, body: unknown): Promise<unknown> {
     const headers = {
@@ -256,6 +300,32 @@ export class GoogleContactsWriter {
       }
     }
 
+    if (p.acrescentarObservacao !== undefined) {
+      const texto = observacaoParaGravar(p.acrescentarObservacao);
+      const [primeira, ...outras] = atual.biographies ?? [];
+      const existente = primeira?.value ?? "";
+      if (existente.includes(texto)) avisos.push("A observação já está no contato.");
+      else {
+        // Só acrescenta: o texto que já está no contato fica antes do novo.
+        const valor = existente ? `${existente}\n${texto}` : texto;
+        corpo.biographies = [{ ...primeira, value: valor, contentType: "TEXT_PLAIN" }, ...outras];
+        campos.push("biographies");
+      }
+    }
+
+    let marcadorNovo: string | undefined;
+    if (p.marcador !== undefined) {
+      const grupo = await this.grupoDoMarcador(p.marcador);
+      // Só acrescenta: as associações atuais do contato vão inteiras no corpo, mais o marcador.
+      const atuais = (atual.memberships ?? []).filter((a) => grupoDe(a));
+      if (atuais.some((a) => grupoDe(a) === grupo)) avisos.push(`O contato já tem o marcador "${p.marcador.trim()}".`);
+      else {
+        corpo.memberships = [...atuais, associacao(grupo)];
+        campos.push("memberships");
+        marcadorNovo = p.marcador.trim();
+      }
+    }
+
     if (campos.length === 0) return { acao: "nada_a_gravar", id: p.id, avisos };
 
     const depois = resumo({ ...atual, ...corpo });
@@ -280,6 +350,7 @@ export class GoogleContactsWriter {
         antes: resumo(atual),
         depois,
         campos_alterados: campos,
+        ...(marcadorNovo ? { marcador_acrescentado: marcadorNovo } : {}),
         avisos,
         idPrevia,
         expiraEm,
@@ -287,7 +358,7 @@ export class GoogleContactsWriter {
       };
     }
 
-    const url = `${PEOPLE_BASE_URL}/${p.id}:updateContact?updatePersonFields=${campos.join(",")}&personFields=names,phoneNumbers,emailAddresses`;
+    const url = `${PEOPLE_BASE_URL}/${p.id}:updateContact?updatePersonFields=${campos.join(",")}&personFields=${CAMPOS_RESPOSTA}`;
     const gravado = await this.gravar(ferramenta, "PATCH", url, rota, p.id, campos, conteudo, corpo, p.idPrevia);
     return { acao: "gravado", contato: simplificarContato(gravado), avisos };
   }
@@ -322,6 +393,12 @@ export class GoogleContactsWriter {
     const emails = [...new Set((p.emails ?? []).map(emailParaGravar))];
     if (telefones.length) corpo.phoneNumbers = telefones.map((value) => ({ value, type: "mobile" }));
     if (emails.length) corpo.emailAddresses = emails.map((value) => ({ value }));
+    const observacao = p.observacao === undefined ? undefined : observacaoParaGravar(p.observacao);
+    if (observacao) corpo.biographies = [{ value: observacao, contentType: "TEXT_PLAIN" }];
+    const marcador = p.marcador?.trim();
+    if (p.marcador !== undefined) {
+      corpo.memberships = [associacao(MEUS_CONTATOS), associacao(await this.grupoDoMarcador(p.marcador))];
+    }
 
     const ferramenta = "criar_contato_google";
     const rota = "people:createContact";
@@ -339,7 +416,7 @@ export class GoogleContactsWriter {
       });
       return {
         acao: "previa",
-        novo_contato: { nome, telefones, emails },
+        novo_contato: { nome, telefones, emails, observacao, marcador },
         possiveis_duplicados: duplicados,
         idPrevia,
         expiraEm,
@@ -349,7 +426,7 @@ export class GoogleContactsWriter {
           : PROXIMO_PASSO,
       };
     }
-    const url = `${PEOPLE_BASE_URL}/people:createContact?personFields=names,phoneNumbers,emailAddresses`;
+    const url = `${PEOPLE_BASE_URL}/people:createContact?personFields=${CAMPOS_RESPOSTA}`;
     const gravado = await this.gravar(ferramenta, "POST", url, rota, undefined, campos, corpo, corpo, p.idPrevia);
     return { acao: "gravado", contato: simplificarContato(gravado) };
   }

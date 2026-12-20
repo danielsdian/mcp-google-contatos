@@ -249,6 +249,115 @@ describe("criar contato", () => {
   });
 });
 
+describe("observação e marcador", () => {
+  const GRUPOS = {
+    contactGroups: [
+      { resourceName: "contactGroups/myContacts", name: "myContacts", groupType: "SYSTEM_CONTACT_GROUP" },
+      { resourceName: "contactGroups/abc", name: "ERP Exemplo", groupType: "USER_CONTACT_GROUP" },
+    ],
+  };
+  const COM_EXTRAS = {
+    ...CONTATO,
+    biographies: [{ value: "Inquilino desde 2020", contentType: "TEXT_PLAIN" }],
+    memberships: [
+      { contactGroupMembership: { contactGroupResourceName: "contactGroups/myContacts" } },
+      { domainMembership: { inViewerDomain: true } },
+    ],
+  };
+  function comGrupos(contato: Record<string, unknown> = COM_EXTRAS) {
+    const base = googleFetch(contato);
+    return vi.fn(async (url: string, init?: RequestInit) =>
+      new URL(url).pathname === "/v1/contactGroups" ? new Response(JSON.stringify(GRUPOS)) : base(url, init),
+    );
+  }
+
+  it("criar: observação e marcador entram no corpo, com myContacts, e o marcador é procurado por GET", async () => {
+    const { w, fetch, linhas } = writer(comGrupos());
+    const pedido = { nome: "Zé Novo", observacao: " Cadastro no ERP, id 27 ", marcador: "erp exemplo" };
+    const previa = (await w.criar(pedido)) as { novo_contato: Record<string, unknown>; idPrevia: string };
+    expect(previa.novo_contato).toMatchObject({ observacao: "Cadastro no ERP, id 27", marcador: "erp exemplo" });
+    const grupos = fetch.mock.calls.find(([u]) => new URL(u).pathname === "/v1/contactGroups")!;
+    expect(grupos[1]?.method ?? "GET").toBe("GET");
+
+    await w.criar({ ...pedido, confirmar: true, idPrevia: previa.idPrevia });
+    const post = fetch.mock.calls.find(([, i]) => i?.method === "POST" && !String(i?.body).includes("grant_type"))!;
+    expect(JSON.parse(String(post[1]?.body))).toEqual({
+      names: [{ unstructuredName: "Zé Novo" }],
+      biographies: [{ value: "Cadastro no ERP, id 27", contentType: "TEXT_PLAIN" }],
+      memberships: [
+        { contactGroupMembership: { contactGroupResourceName: "contactGroups/myContacts" } },
+        { contactGroupMembership: { contactGroupResourceName: "contactGroups/abc" } },
+      ],
+    });
+    expect(linhas.at(-1)).toMatchObject({ evento: "sucesso", campos: ["names", "biographies", "memberships"] });
+    expect(JSON.stringify(linhas)).not.toContain("id 27");
+  });
+
+  it("criar: marcador inexistente ou só do sistema é recusado sem gravar", async () => {
+    const { w, fetch } = writer(comGrupos());
+    await expect(w.criar({ nome: "Zé", marcador: "Não Existe" })).rejects.toThrow("não existe");
+    await expect(w.criar({ nome: "Zé", marcador: "myContacts" })).rejects.toThrow("não existe");
+    await expect(w.criar({ nome: "Zé", observacao: "  " })).rejects.toThrow("vazia");
+    expect(fetch.mock.calls.some(([, i]) => i?.method === "POST" && !String(i?.body).includes("grant_type"))).toBe(
+      false,
+    );
+  });
+
+  it("atualizar: acrescenta a observação no fim e o marcador às associações, sem tirar nada", async () => {
+    const { w, fetch } = writer(comGrupos());
+    const pedido = { id: "people/c1", acrescentarObservacao: "Nome antigo: Joao AP12", marcador: "ERP Exemplo" };
+    const previa = (await w.atualizar(pedido)) as Record<string, unknown>;
+    expect(previa).toMatchObject({
+      campos_alterados: ["biographies", "memberships"],
+      marcador_acrescentado: "ERP Exemplo",
+      antes: { observacoes: "Inquilino desde 2020" },
+      depois: { observacoes: "Inquilino desde 2020\nNome antigo: Joao AP12" },
+    });
+    await w.atualizar({ ...pedido, confirmar: true, idPrevia: previa.idPrevia as string });
+    const patch = fetch.mock.calls.find(([, i]) => i?.method === "PATCH")!;
+    expect(new URL(patch[0]).searchParams.get("updatePersonFields")).toBe("biographies,memberships");
+    expect(JSON.parse(String(patch[1]?.body))).toEqual({
+      etag: "etag-1",
+      biographies: [{ value: "Inquilino desde 2020\nNome antigo: Joao AP12", contentType: "TEXT_PLAIN" }],
+      memberships: [
+        { contactGroupMembership: { contactGroupResourceName: "contactGroups/myContacts" } },
+        { contactGroupMembership: { contactGroupResourceName: "contactGroups/abc" } },
+      ],
+    });
+  });
+
+  it("atualizar: observação repetida e marcador que o contato já tem não geram gravação", async () => {
+    const jaTem = {
+      ...COM_EXTRAS,
+      memberships: [
+        ...COM_EXTRAS.memberships,
+        { contactGroupMembership: { contactGroupResourceName: "contactGroups/abc" } },
+      ],
+    };
+    const { w } = writer(comGrupos(jaTem));
+    const r = (await w.atualizar({
+      id: "people/c1",
+      acrescentarObservacao: "desde 2020",
+      marcador: "ERP Exemplo",
+    })) as {
+      acao: string;
+      avisos: string[];
+    };
+    expect(r.acao).toBe("nada_a_gravar");
+    expect(r.avisos.join(" ")).toContain("já está no contato");
+    expect(r.avisos.join(" ")).toContain("já tem o marcador");
+  });
+
+  it("atualizar: contato sem observação recebe só o texto novo", async () => {
+    const { w } = writer(comGrupos(CONTATO));
+    const r = (await w.atualizar({ id: "people/c1", acrescentarObservacao: "Id no ERP: 27" })) as Record<
+      string,
+      unknown
+    >;
+    expect(r).toMatchObject({ campos_alterados: ["biographies"], depois: { observacoes: "Id no ERP: 27" } });
+  });
+});
+
 describe("servidor com e sem escrita", () => {
   async function ferramentas(escrita: boolean) {
     const server = createGoogleServer(
