@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.0](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.3...google-contatos-v2.3.0) (2026-12-20)
+
+
+### Adicionado
+
+* **google:** observação e marcador na escrita de contatos ([#187](https://github.com/danielsdian/mcp-imobiliarias/issues/187)) ([1cf9d16](https://github.com/danielsdian/mcp-imobiliarias/commit/1cf9d1634c22770e33de44d51fbf6be547a11028cd3b70dd04d56c4692270093))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @mcp-imobiliarias/core bumped from 0.6.0 to 0.7.0
+
 ## [2.2.3](https://github.com/danielsdian/mcp-imobiliarias/compare/google-contatos-v2.2.2...google-contatos-v2.2.3) (2026-12-18)
 
 
