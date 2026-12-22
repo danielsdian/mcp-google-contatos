@@ -32,6 +32,12 @@ const pessoaErp = z.object({
   emails: z.array(z.string().max(200)).max(10).optional().describe("E-mails do ERP (st_email_pes)."),
 });
 
+/** O fim da descrição de comparar muda com a escrita: sem ela, não cita ferramentas que o servidor não registra. */
+const COMPARAR_COM_ESCRITA =
+  " Não grava nada: corrija cada pessoa com atualizar_contato_google ou criar_contato_google, uma por vez. Não há exclusão.";
+const COMPARAR_SO_LEITURA =
+  " Não grava nada: este servidor está em modo só leitura, então a correção é feita pelo usuário no próprio Google Contatos.";
+
 export function googleContactsTools(client: GoogleContactsClient, escrita?: GoogleContactsWriter): ToolDefinition[] {
   const leitura: ToolDefinition[] = [
     {
@@ -112,7 +118,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "comparar_contatos_erp_google",
       title: "Comparar contatos do ERP com o Google",
-      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com a agenda (telefones em E.164, nomes sem acento) e classifica cada uma em divergente, ausente_no_google ou igual (só com incluirIguais), com o que falta de cada lado e avisos (só nome bate, duplicados). Não grava nada; com a escrita ligada, corrija com atualizar_contato_google ou criar_contato_google, uma por vez.`,
+      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com a agenda (telefones em E.164, nomes sem acento) e classifica cada uma em divergente, ausente_no_google ou igual (só com incluirIguais), com o que falta de cada lado e avisos (só nome bate, duplicados).${escrita ? COMPARAR_COM_ESCRITA : COMPARAR_SO_LEITURA}`,
       outputShape: {
         resumo: z
           .looseObject({})
