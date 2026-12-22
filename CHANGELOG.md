@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.5](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.4...v2.3.5) (2026-12-22)
+
+
+### Corrigido
+
+* anuncia a versão do conector no handshake MCP ([#12](https://github.com/danielsdian/mcp-google-contatos/issues/12)) ([cb5f004](https://github.com/danielsdian/mcp-google-contatos/commit/cb5f0040f398195b170126a7e3f63e40b46d29af))
+* descrições revisadas pela avaliação do Glama ([#14](https://github.com/danielsdian/mcp-google-contatos/issues/14)) ([e0c3120](https://github.com/danielsdian/mcp-google-contatos/commit/e0c3120c15c71d1503f7426ce95a197e20a3ea9b))
+
 ## [2.3.4](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.3...v2.3.4) (2026-12-22)
 
 
