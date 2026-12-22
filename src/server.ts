@@ -9,6 +9,7 @@ import type { GoogleServerConfig } from "./config.js";
 import { Auditoria } from "./escrita/auditoria.js";
 import { GoogleContactsWriter } from "./escrita/contatos.js";
 import { googleContactsTools } from "./tools.js";
+import { VERSAO } from "./versao.js";
 
 export const GOOGLE_SERVER_NAME = "google-contatos";
 
@@ -48,6 +49,7 @@ export function fabricaGoogle(
     createMcpServer(
       {
         name: GOOGLE_SERVER_NAME,
+        version: VERSAO,
         instructions: instrucoes,
         tools: googleContactsTools(client, escrita),
       },
