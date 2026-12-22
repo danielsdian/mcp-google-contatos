@@ -1,5 +1,7 @@
 # 👥 Conector MCP: Google Contatos
 
+<img src="docs/assets/icon.svg" alt="" width="96" align="right">
+
 [![CI](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18576/badge)](https://www.bestpractices.dev/projects/18576) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18576/baseline)](https://www.bestpractices.dev/projects/18576/baseline-3) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
