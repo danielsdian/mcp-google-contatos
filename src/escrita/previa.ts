@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Prévia assinada do Google Contatos: usa a implementação comum do núcleo
  * (`@mcp-imobiliarias/core/escrita.js`: HMAC com `timingSafeEqual`, validade e uso único) com

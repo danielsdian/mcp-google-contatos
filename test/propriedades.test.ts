@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Testes de propriedade (fuzzing) com fast-check: telefones em formatos variados, a comparação com
  * o ERP e a normalização de nomes, com milhares de entradas geradas em vez de exemplos fixos.

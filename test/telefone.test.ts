@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 import { describe, expect, it } from "vitest";
 import { mesmoTelefone, normalizarTelefone, separarTelefones } from "../src/telefone.js";
 

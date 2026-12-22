@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Comparação entre pessoas do ERP (enviadas pelo Claude, que as leu no conector do ERP)
  * e a agenda do Google. Os conectores não se conhecem: quem cruza os sistemas é o

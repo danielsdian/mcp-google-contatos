@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Escrita no Google Contatos: criar um contato e atualizar nome, telefones e e-mails
  * de um contato existente, acrescentando observação e marcador (decisão do mantenedor,

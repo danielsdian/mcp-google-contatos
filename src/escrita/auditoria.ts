@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Auditoria das escritas no Google Contatos (implementação comum em `@mcp-imobiliarias/core/escrita.js`).
  * Cada evento é uma linha JSON:

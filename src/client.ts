@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 /**
  * Cliente de leitura do Google Contatos (People API). Basta o escopo
  * https://www.googleapis.com/auth/contacts.readonly; a escrita opcional fica em
