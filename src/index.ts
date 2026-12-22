@@ -4,6 +4,7 @@
 import { iniciar } from "@mcp-imobiliarias/core/entrada.js";
 import { loadGoogleConfig } from "./config.js";
 import { fabricaGoogle, GOOGLE_SERVER_NAME } from "./server.js";
+import { VERSAO } from "./versao.js";
 
 iniciar(GOOGLE_SERVER_NAME, () => {
   const config = loadGoogleConfig();
@@ -12,5 +13,6 @@ iniciar(GOOGLE_SERVER_NAME, () => {
     summary: config.escrita
       ? "Escrita no Google LIGADA (GOOGLE_CONTATOS_ESCRITA), com prévia e confirmação."
       : "Somente leitura.",
+    versao: VERSAO,
   };
 });
