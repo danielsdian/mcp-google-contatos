@@ -4,6 +4,61 @@ Este documento explica por que o conector do Google Contatos é seguro para o us
 
 As garantias de HTTP, máscara, escrita e OAuth vêm do núcleo `@danielsdian/mcp-core`, cujo caso de segurança está no [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias/blob/main/ASSURANCE_CASE.md), assim como o das releases anteriores à cisão ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
 
+## Modelo de ameaças
+
+| Ativo | Ameaça | Exemplo |
+| :---- | :---- | :---- |
+| Agenda do Google Contatos | Alteração ou exclusão indevida | Um prompt malicioso na observação de um contato induz o modelo a apagar ou editar contatos |
+| Agenda (escrita ligada) | Gravação sem aprovação humana, ou diferente da aprovada | O modelo confirma por conta própria, ou troca os dados entre a prévia e a confirmação |
+| Dados pessoais (CPF, RG, conta bancária) | Exposição desnecessária ao modelo | Uma busca traz documentos anotados nos contatos |
+| Refresh token e access token do Google | Vazamento | Um erro da API ecoa os headers numa mensagem de erro |
+| Servidor | Uso como proxy para outros hosts | Um argumento com `../` ou uma URL redireciona a chamada |
+| Servidor remoto | Acesso por terceiros | Alguém descobre a URL do conector ou forja um token e consulta a agenda |
+
+## Fronteiras de confiança
+
+```mermaid
+flowchart LR
+  C["Cliente/LLM Claude"]
+  O["Provedor OAuth/JWKS"]
+  M["Conector MCP"]
+  G["Google People API"]
+  C -->|"1 argumentos Zod; stdio ou HTTPS"| M
+  C -. "2 autenticação Bearer/OIDC" .-> O
+  M -->|"GET em rotas fixas (escrita só com prévia e confirmação)"| G
+  M -->|"Mascaramento LGPD"| C
+```
+
+| Ator ou peça | Confiança | O que pode fazer |
+| :---- | :---- | :---- |
+| Claude (cliente MCP) | Externo | Chama as ferramentas; nomes, observações e demais textos dos contatos são de terceiros e tratados como dado |
+| Conector MCP | Confiável | Lê a agenda por rotas fixas, mascara antes de responder e só escreve com `GOOGLE_CONTATOS_ESCRITA=true`, prévia (`idPrevia`) e confirmação |
+| Google People API | Externo | Responde com os dados da agenda autorizada pelo escopo OAuth |
+| Provedor OAuth e proxy | Infraestrutura de quem implanta | TLS, OAuth 2.1 e limite de chamadas no servidor remoto |
+
+Tudo o que vem do modelo e das respostas da API é tratado como dado, nunca como instrução ou rota.
+
+## Superfície de ataque
+
+| Entrada | Origem | Controle |
+| :---- | :---- | :---- |
+| Argumentos das ferramentas MCP | Modelo (stdio ou `POST /mcp`) | Esquemas zod com tipos e limites; ids validados por expressão regular antes de entrar no caminho |
+| Respostas da People API | Google (texto de terceiros) | Tratadas como dado; mascaradas antes de sair; truncadas por `MCP_MAX_RESPONSE_CHARS` |
+| `POST /mcp`, `GET /healthz` e metadados OAuth (RFC 9728) | Rede, no servidor remoto | Rotas fixas do núcleo (o resto é `404`); com OAuth, JWT assimétrico conferido (emissor, audiência, validade, lista de usuários); sem OAuth, segredo no caminho aplicado pelo proxy; limite por usuário (`MCP_LIMITE_POR_MINUTO`, `429`) |
+| Variáveis de ambiente | Quem implanta | Credenciais só por ambiente; URLs exigem HTTPS; `.env` fora do Git |
+| Ferramentas de escrita | Modelo, só com `GOOGLE_CONTATOS_ESCRITA=true` | Prévia com `idPrevia` (HMAC-SHA256 sobre ação, alvo, conteúdo e expiração de 15 minutos, uso único) e confirmação explícita; auditoria sem valores |
+
+## Contramedidas
+
+| Ameaça | Contramedida | Onde se verifica |
+| :---- | :---- | :---- |
+| Alteração ou exclusão indevida | Escrita desligada por padrão; leitura só por `GET`; nenhuma ferramenta de exclusão | `google.test.ts`, `comparacao.test.ts`, `test/repositorio.test.ts` |
+| Gravação sem aprovação ou diferente da aprovada | `idPrevia` amarrado ao conteúdo e ao `etag` do contato; código errado, vencido, repetido ou contato alterado depois da prévia é recusado sem gravar | `escrita.test.ts`, `escrita-casos.test.ts` |
+| Exposição de dados pessoais | `maskSensitive()` do núcleo por nome de campo e por conteúdo | `mask.test.ts` (núcleo), `propriedades.test.ts` |
+| Vazamento de tokens | Erros só com status e trecho do corpo, nunca headers; refresh token só no ambiente; access token só em memória | `client.test.ts` (núcleo), `auth.test.ts`, `auth-casos.test.ts` |
+| Uso como proxy | URLs fixas da People API; ids validados; sem ferramenta que receba URL | `google.test.ts`, `test/repositorio.test.ts` |
+| Acesso por terceiros ao servidor remoto | OAuth 2.1 com JWT assimétrico (ou segredo no caminho via proxy), TLS no proxy, limite por usuário | Testes de OAuth e HTTP do núcleo; [DOCKER.md](DOCKER.md#oauth-21-recomendado) |
+
 ## Argumentos de segurança
 
 1. **Não há como escrever com a configuração padrão.** O cliente de leitura do núcleo não tem método diferente de GET (`getJson()`). As ferramentas de escrita só são registradas com `GOOGLE_CONTATOS_ESCRITA=true` (veja [Escrita opcional](#google-contatos-escrita-opcional)). O único POST de leitura é a troca do refresh token numa URL fixa do OAuth; `google.test.ts` e `comparacao.test.ts` verificam que as chamadas de dados são GET, e `test/repositorio.test.ts` que nenhum outro arquivo usa outro verbo.

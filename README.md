@@ -7,7 +7,6 @@
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-google-contatos?label=release&color=blue)](https://github.com/danielsdian/mcp-google-contatos/releases)
 [![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue)](LICENSE)
-<!-- OpenSSF Best Practices: cadastro próprio pendente (o projeto 18159 é do mcp-superlogica-imobiliarias). -->
 
 > Até a versão 2.3.3, este conector fazia parte do [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias). Veja a [ADR 0006](docs/adr/0006-cisao-do-monorepo.md).
 
@@ -186,7 +185,7 @@ O projeto tem um único mantenedor e procura mais gente. Para começar, escolha 
 - **Dúvidas e suporte:** veja [SUPPORT.md](.github/SUPPORT.md).
 - **Contribuir:** leia o [guia de contribuição](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
 - **Segurança:** reporte vulnerabilidades em particular, conforme a [política de segurança](SECURITY.md).
-- **Governança:** [GOVERNANCE.md](GOVERNANCE.md). Mudanças em [CHANGELOG.md](CHANGELOG.md).
+- **Governança:** [GOVERNANCE.md](GOVERNANCE.md). Planos para os próximos 12 meses em [ROADMAP.md](ROADMAP.md); mudanças em [CHANGELOG.md](CHANGELOG.md).
 - **Licença:** [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`). Você pode usar, estudar, modificar e redistribuir o código, inclusive comercialmente, desde que mantenha a mesma licença e publique o código-fonte das suas modificações, **também quando oferecer o software pela rede** (por exemplo, como serviço). Para usar sem essas obrigações, por exemplo num produto fechado, fale com o mantenedor sobre uma licença comercial.
 
 Este projeto é independente e não tem vínculo com o Google, a Superlógica ou a Anthropic. Os nomes são usados só para identificar os sistemas com que ele se integra.
