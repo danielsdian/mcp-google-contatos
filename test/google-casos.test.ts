@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GoogleContactsClient, simplificarContato } from "../src/client.js";
 import { compararComErp } from "../src/comparacao.js";

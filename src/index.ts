@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 danielsdian e colaboradores do mcp-imobiliarias
+// Copyright (C) 2026 danielsdian e colaboradores do mcp-google-contatos
 import { iniciar } from "@mcp-imobiliarias/core/entrada.js";
 import { loadGoogleConfig } from "./config.js";
 import { fabricaGoogle, GOOGLE_SERVER_NAME } from "./server.js";
