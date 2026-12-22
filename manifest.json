@@ -5,14 +5,14 @@
   "version": "2.3.3",
   "description": "Google Contatos (People API): busca, comparação com o ERP e, se ligada, criação e correção de contatos com prévia.",
   "author": {
-    "name": "Colaboradores do mcp-imobiliarias",
-    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+    "name": "Colaboradores do mcp-google-contatos",
+    "url": "https://github.com/danielsdian/mcp-google-contatos"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/danielsdian/mcp-imobiliarias"
+    "url": "https://github.com/danielsdian/mcp-google-contatos"
   },
-  "homepage": "https://github.com/danielsdian/mcp-imobiliarias/tree/main/connectors/google-contatos",
+  "homepage": "https://github.com/danielsdian/mcp-google-contatos",
   "license": "AGPL-3.0-only",
   "server": {
     "type": "node",

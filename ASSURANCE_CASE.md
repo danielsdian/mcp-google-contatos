@@ -1,0 +1,73 @@
+# Caso de Segurança
+
+Este documento explica por que o conector do Google Contatos é seguro para o uso a que se destina: dar ao Claude acesso de **leitura** à agenda do Google Contatos de uma imobiliária, e de **escrita** só com a confirmação de uma pessoa, sem expor credenciais nem dados pessoais além do necessário.
+
+As garantias de HTTP, máscara, escrita e OAuth vêm do núcleo `@danielsdian/mcp-core`, cujo caso de segurança está no [monorepo](https://github.com/danielsdian/mcp-superlogica-imobiliarias/blob/main/ASSURANCE_CASE.md), assim como o das releases anteriores à cisão ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)).
+
+## Argumentos de segurança
+
+1. **Não há como escrever com a configuração padrão.** O cliente de leitura do núcleo não tem método diferente de GET (`getJson()`). As ferramentas de escrita só são registradas com `GOOGLE_CONTATOS_ESCRITA=true` (veja [Escrita opcional](#google-contatos-escrita-opcional)). O único POST de leitura é a troca do refresh token numa URL fixa do OAuth; `google.test.ts` e `comparacao.test.ts` verificam que as chamadas de dados são GET, e `test/repositorio.test.ts` que nenhum outro arquivo usa outro verbo.
+2. **Não há como escolher a rota.** As URLs da People API são fixas no código; identificadores que entram no caminho são validados por expressão regular e o resto vai na query string, codificado.
+3. **Dados sensíveis são mascarados antes de sair.** `maskSensitive()` age por nome de campo (CPF, CNPJ, RG, agência, conta, PIX, linha digitável, senha, token) e por conteúdo (CPF/CNPJ em texto livre, com dígito verificador para não esconder telefones). Teste: `mask.test.ts`.
+4. **Tokens não vazam.** Mensagens de erro incluem só o status e um trecho do corpo da resposta, nunca os headers enviados. Teste: `client.test.ts` confere que o token não aparece no erro.
+5. **Nada é armazenado.** Não há banco, cache em disco nem log de respostas. A única gravação em disco possível é o arquivo opcional de auditoria da escrita, com IDs, nomes de campos e hashes, sem texto livre. O único estado em memória é o access token do Google; a comparação com o ERP lê a agenda a cada chamada e descarta tudo ao responder.
+6. **Entradas limitadas.** Todos os argumentos têm esquema zod com tipos e limites (tamanho de texto, `perPage` máximo, formatos de data), e respostas grandes são truncadas (o texto e, nas ferramentas com `outputSchema`, o `structuredContent`, cortado nos mesmos registros).
+7. **Menor privilégio nas credenciais.** A documentação orienta o escopo `contacts.readonly` (ou `contacts`, só com a escrita ligada) num app OAuth próprio.
+8. **Isolamento entre sistemas.** O conector roda em processo (ou container) próprio e recebe só as próprias credenciais; desde a cisão, também vive em repositório próprio, sem código de outros conectores.
+9. **Cadeia de suprimentos.** Poucas dependências de produção (`@modelcontextprotocol/server`, `zod` e `jose`), lockfile versionado, GitHub Actions fixadas por SHA, Dependabot semanal e imagem Docker com usuário sem privilégios.
+
+## Google Contatos: escrita opcional
+
+Por decisão do mantenedor, o `google-contatos` pode criar e corrigir contatos. O argumento 1 (não há como escrever) deixa de valer para esse conector **só** quando `GOOGLE_CONTATOS_ESCRITA=true` e o refresh token tem o escopo `contacts`. Nos demais casos, as ferramentas de escrita nem são registradas.
+
+| Argumento | Como vale | Teste |
+| :---- | :---- | :---- |
+| Desligada por padrão | Sem a variável, as ferramentas de escrita não existem no servidor | `escrita.test.ts` ("sem GOOGLE_CONTATOS_ESCRITA...") e `config.test.ts` |
+| Só duas rotas fixas, sem exclusão | `people:createContact` (POST) e `people/{id}:updateContact` (PATCH), id validado; só nome, telefones e e-mails, mais observação e marcador apenas acrescentados (o texto e as associações atuais vão inteiros no corpo); o marcador é lido por GET e precisa existir | `escrita.test.ts` |
+| Nada é gravado sem confirmação | A prévia só lê; a gravação exige `confirmar: true` e o `idPrevia`, um HMAC do id, do etag e do corpo com segredo aleatório por processo, validade de 15 minutos e uso único | `escrita.test.ts` ("recusa código errado...", "expira") |
+| O cliente pede aprovação | Ferramentas com `readOnlyHint: false` (atualizar também `destructiveHint: true`) | `escrita.test.ts` |
+| Auditoria sem dados pessoais | Prévia, tentativa, sucesso, falha e recusa no stderr e, opcionalmente, em arquivo só de acréscimo: data, ferramenta, id, nomes dos campos e hash do corpo; sem o registro, nada é enviado | `escrita.test.ts` |
+
+**Risco próprio:** o Claude pode ser induzido, por conteúdo de terceiros, a pedir uma alteração. A prévia, a aprovação do usuário no cliente e o `idPrevia` reduzem esse risco, mas a decisão final é de quem aprova: leia a prévia antes de confirmar.
+
+## Conformidade SLSA Build Level 3
+
+Os workflows [release.yml](.github/workflows/release.yml) e [docker.yml](.github/workflows/docker.yml) separam quem compila de quem assina. Os jobs de build rodam em runners GitHub efêmeros, com checkout sem persistência de credenciais e só `contents: read` (mais `packages: write` e `security-events: write` no build das imagens): sem `id-token: write` nem `attestations: write`, não conseguem emitir nem alterar proveniência. Eles entregam apenas os arquivos e os hashes; a proveniência SLSA v1 vem dos geradores oficiais e isolados do [slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator), workflows reutilizáveis cuja identidade (workflow e tag) fica no certificado Sigstore:
+
+| Artefato | Gerador | Proveniência |
+| :---- | :---- | :---- |
+| `.mcpb`, SBOMs, `openvex.json`, `SHA256SUMS.txt` e binários da ponte | `generator_generic_slsa3` | `<tag>.intoto.jsonl` na release |
+| Imagens Docker | `generator_container_slsa3` | No registro, ligada ao digest |
+
+Antes de anexar à release, o job `anexar-google` confere que os arquivos são exatamente os que o gerador assinou (`sha256sum -c` dos sujeitos) e só então emite, também fora do build, o atestado do GitHub (`actions/attest-build-provenance`, pacote em `<tag>.sigstore.json`). O build confere que a tag da release aponta para o commit do evento, que é o que a proveniência descreve. Os geradores são referenciados por tag (`@vX.Y.Z`), não por SHA, porque eles conferem a própria ref para emitir a identidade do builder; é a exceção que o OpenSSF Scorecard (Pinned-Dependencies) aceita. As demais Actions continuam fixadas por SHA completo.
+
+Os artefatos não são mutáveis após a publicação da release; podem ser conferidos com:
+
+```bash
+slsa-verifier verify-artifact google-contatos-<versão>.mcpb \
+  --provenance-path v<versão>.intoto.jsonl \
+  --source-uri github.com/danielsdian/mcp-google-contatos --source-branch main
+gh attestation verify google-contatos-<versão>.mcpb \
+  --repo danielsdian/mcp-google-contatos \
+  --signer-workflow danielsdian/mcp-google-contatos/.github/workflows/release.yml
+```
+
+As propriedades do nível 3 (build isolado e proveniência não adulterável pelo build) dependem ainda da integridade do GitHub Actions e do Sigstore, das regras de branch e da revisão humana da publicação. `test/repositorio.test.ts` confere que nenhum job de build recebe permissão de assinatura.
+
+## Cadeia de suprimentos
+
+O conector usa como dependências de produção o núcleo `@danielsdian/mcp-core` (versão exata, publicada com proveniência do npm pelo monorepo), `@modelcontextprotocol/server` e `zod`. Lockfiles são versionados e conferidos pelo CI; GitHub Actions são fixadas por SHA; o Dependabot atualiza npm, Actions e Docker. A política [socket.yml](socket.yml) ignora apenas `dist`, `dist-mcpb`, `.venv` e `coverage`, concentrando a análise no código de dependência real.
+
+## Riscos conhecidos
+
+- **Nomes, endereços, telefones, e-mails e valores continuam visíveis**, porque são necessários para o trabalho. Quem implanta decide se isso é adequado ao seu caso.
+- **O modelo vê o que as ferramentas devolvem.** Respostas podem conter texto escrito por terceiros (observações, descrições de leads). O servidor não executa nada com base nisso, mas o cliente (Claude) deve continuar pedindo confirmação ao usuário para ações em outras ferramentas.
+- **No servidor remoto**, a segurança depende da camada na frente (TLS, autenticação). O OAuth 2.1 do núcleo (`MCP_OAUTH_EMISSOR`) exige JWT de chave assimétrica do provedor, com emissor, audiência e validade conferidos, e usuário na lista `MCP_OAUTH_USUARIOS`; os testes do núcleo cobrem token ausente, vencido, de outro emissor, para outra URL, adulterado, HS256 e usuário fora da lista. Cada usuário tem um limite de chamadas por minuto (`MCP_LIMITE_POR_MINUTO`). Sem OAuth, o segredo no caminho da URL é uma proteção mínima (veja [DOCKER.md](DOCKER.md)).
+
+## Revisões
+
+Registro da revisão humana de segurança: cada linha abaixo é revisada e aprovada pelo mantenedor ([@danielsdian](https://github.com/danielsdian)) no PR que a acrescenta; o PR aprovado é o registro. As revisões anteriores estão no caso de segurança do monorepo.
+
+| Data | Escopo | Resultado |
+| :---- | :---- | :---- |
+| 2026-12-22 | Cisão: repositório próprio a partir da versão 2.3.3 do monorepo ([ADR 0006](docs/adr/0006-cisao-do-monorepo.md)) | Código e garantias inalterados; núcleo passa a vir do npm em versão exata; histórico convertido para SHA-1 sem as assinaturas antigas (as originais seguem verificáveis no monorepo); workflows, regras de arquitetura e documentação trazidos para o repositório |

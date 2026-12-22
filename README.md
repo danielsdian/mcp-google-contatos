@@ -1,11 +1,21 @@
 # 👥 Conector MCP: Google Contatos
 
+[![CI](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-google-contatos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-google-contatos)
+[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
+[![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue)](LICENSE)
+<!-- OpenSSF Best Practices: cadastro próprio pendente (o projeto 18159 é do mcp-superlogica-imobiliarias). -->
+
+> Até a versão 2.3.3, este conector fazia parte do [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias). Veja a [ADR 0006](docs/adr/0006-cisao-do-monorepo.md).
+
 Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta Gmail comum ou Google Workspace. Por padrão é **somente leitura** (escopo `contacts.readonly`): busca, lista e compara a agenda com o cadastro do ERP, apontando o que falta ou está diferente no Google. Com a [escrita ligada](#-escrita-opcional), também cria e corrige contatos, sempre com prévia e confirmação. Como o WhatsApp do celular usa os contatos do Google, alinhar a agenda corrige também os nomes no WhatsApp.
 
 - **Pacote:** `@mcp-imobiliarias/google-contatos`
-- **Entrada:** `connectors/google-contatos/dist/index.js`
+- **Entrada:** `dist/index.js`
 - **Credenciais:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
-- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-superlogica-imobiliarias --bundle google-contatos-v<versão>.sigstore.json` ([detalhes](../../README.md#verify-releases))
+- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-google-contatos --bundle google-contatos-v<versão>.sigstore.json` ([detalhes](DOCKER.md#verificar-releases-e-imagens))
 
 ## 🧰 Ferramentas
 
@@ -110,17 +120,27 @@ Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases
 
 ## 🌐 Servidor remoto
 
-Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](../../DOCKER.md).
+Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](DOCKER.md).
 
-**Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-superlogica-imobiliarias --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/docker.yml` ([detalhes](../../README.md#verify-releases)). Imagens:
+**Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-google-contatos --signer-workflow danielsdian/mcp-google-contatos/.github/workflows/docker.yml` ([detalhes](DOCKER.md#verificar-releases-e-imagens)). Imagens:
 
-- `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos:<versão>`
+- `ghcr.io/danielsdian/mcp-google-contatos:<versão>`
 
-A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx imagetools inspect ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos:<versão> --format '{{json .Provenance}}'` (troque `.Provenance` por `.SBOM`). O atestado Sigstore vale para as imagens versionadas publicadas a partir desta versão.
+A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx imagetools inspect ghcr.io/danielsdian/mcp-google-contatos:<versão> --format '{{json .Provenance}}'` (troque `.Provenance` por `.SBOM`). O atestado Sigstore vale para as imagens versionadas publicadas a partir desta versão.
 
 ## 🔒 Segurança
 
-Somente leitura por padrão (escopo `contacts.readonly`; o único POST é a troca do refresh token por um access token, que fica só em memória). A escrita opcional usa só duas rotas fixas (`people:createContact` e `people/{id}:updateContact`), com prévia, `confirmar` + `idPrevia` e auditoria. Toda resposta passa pela máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](../../packages/core)) antes de qualquer dado chegar ao Claude. Veja o [caso de segurança](../../ASSURANCE_CASE.md) e a [política de segurança](../../SECURITY.md).
+Somente leitura por padrão (escopo `contacts.readonly`; o único POST é a troca do refresh token por um access token, que fica só em memória). A escrita opcional usa só duas rotas fixas (`people:createContact` e `people/{id}:updateContact`), com prévia, `confirmar` + `idPrevia` e auditoria. Toda resposta passa pela máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](https://github.com/danielsdian/mcp-superlogica-imobiliarias/tree/main/packages/core)) antes de qualquer dado chegar ao Claude. Veja o [caso de segurança](ASSURANCE_CASE.md) e a [política de segurança](SECURITY.md).
 
-[⬅️ Voltar ao catálogo de conectores](../../README.md)
+[⬅️ Voltar ao catálogo de conectores](https://github.com/danielsdian/mcp-superlogica-imobiliarias)
 <!-- release: imutavel -->
+
+## Desenvolvimento
+
+```bash
+npm ci
+npm run check   # typecheck, Biome, testes, markdown, build e docs/INTERFACES.md
+npm run mcpb    # extensão .mcpb em dist-mcpb/
+```
+
+O núcleo `@mcp-imobiliarias/core` vem do npm (`@danielsdian/mcp-core`, versão exata no `package.json`). Contribuições: [CONTRIBUTING.md](CONTRIBUTING.md); segurança: [SECURITY.md](SECURITY.md) e [caso de segurança](ASSURANCE_CASE.md).
