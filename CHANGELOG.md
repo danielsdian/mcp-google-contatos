@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.4](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.3...v2.3.4) (2026-12-22)
+
+
+### Testes
+
+* testes de propriedade dos telefones e da comparação com fast-check ([#5](https://github.com/danielsdian/mcp-google-contatos/issues/5)) ([d2eb7a3](https://github.com/danielsdian/mcp-google-contatos/commit/d2eb7a30b802be19a405f4876b5644e2f04c8c81))
+
 ## [2.3.3](https://github.com/danielsdian/mcp-superlogica-imobiliarias/compare/google-contatos-v2.3.2...google-contatos-v2.3.3) (2026-12-22)
 
 

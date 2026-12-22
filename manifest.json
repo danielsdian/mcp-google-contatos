@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "google-contatos",
   "display_name": "Google Contatos",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "description": "Google Contatos (People API): busca, comparação com o ERP e, se ligada, criação e correção de contatos com prévia.",
   "author": {
     "name": "Colaboradores do mcp-google-contatos",
