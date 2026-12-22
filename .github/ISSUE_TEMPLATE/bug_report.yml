@@ -10,11 +10,13 @@ body:
   - type: dropdown
     id: fonte
     attributes:
-      label: Servidor afetado
+      label: Parte afetada
       options:
-        - superlogica-erp (ERP Superlógica)
-        - google-contatos (Google Contatos)
-        - whatsapp (WhatsApp)
+        - Ferramentas de leitura
+        - Comparação com o ERP
+        - Escrita (criar e atualizar contatos)
+        - OAuth / refresh token
+        - Extensão .mcpb
         - Instalação / Claude Desktop
         - Docker / servidor remoto
         - Documentação
@@ -24,7 +26,7 @@ body:
     id: ferramenta
     attributes:
       label: Ferramenta
-      placeholder: "ex.: listar_contratos"
+      placeholder: "ex.: comparar_contatos_erp_google"
   - type: textarea
     id: descricao
     attributes:
@@ -42,7 +44,7 @@ body:
     id: ambiente
     attributes:
       label: Ambiente
-      placeholder: "ex.: v0.3.0, Node 22, Windows 11, Claude Desktop"
+      placeholder: "ex.: v2.3.3, Node 22, Windows 11, Claude Desktop"
     validations:
       required: true
   - type: checkboxes

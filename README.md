@@ -5,6 +5,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-google-contatos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-google-contatos)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
+[![Release](https://img.shields.io/github/v/release/danielsdian/mcp-google-contatos?label=release&color=blue)](https://github.com/danielsdian/mcp-google-contatos/releases)
 [![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue)](LICENSE)
 <!-- OpenSSF Best Practices: cadastro próprio pendente (o projeto 18159 é do mcp-superlogica-imobiliarias). -->
 
@@ -12,10 +13,29 @@
 
 Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta Gmail comum ou Google Workspace. Por padrão é **somente leitura** (escopo `contacts.readonly`): busca, lista e compara a agenda com o cadastro do ERP, apontando o que falta ou está diferente no Google. Com a [escrita ligada](#-escrita-opcional), também cria e corrige contatos, sempre com prévia e confirmação. Como o WhatsApp do celular usa os contatos do Google, alinhar a agenda corrige também os nomes no WhatsApp.
 
+> **Família de conectores:** [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias) (ERP Superlógica e núcleo `@danielsdian/mcp-core`) · [mcp-whatsapp](https://github.com/danielsdian/mcp-whatsapp) · [mcp-google-contatos](https://github.com/danielsdian/mcp-google-contatos) · [mcp-scaza](https://github.com/danielsdian/mcp-scaza). Com vários ligados, o próprio Claude cruza os dados entre eles.
+
 - **Pacote:** `@mcp-imobiliarias/google-contatos`
 - **Entrada:** `dist/index.js`
 - **Credenciais:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
 - **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-google-contatos --bundle google-contatos-v<versão>.sigstore.json` ([detalhes](DOCKER.md#verificar-releases-e-imagens))
+
+## 🌎 Overview (English)
+
+**mcp-google-contatos** is a security-first [Model Context Protocol](https://modelcontextprotocol.io) server for Google Contacts (People API), working with a regular Gmail account or Google Workspace. It is **read-only by default**: Claude searches and lists the address book and compares it with the Superlógica ERP, reporting what is missing or different. Optional writes (create and update contacts, never delete) are off by default and require a preview, an explicit `idPrevia` confirmation and audit logging. Responses are masked for LGPD (CPF/CNPJ, bank data) before reaching the model, and releases ship [SLSA Level 3](ASSURANCE_CASE.md#conformidade-slsa-build-level-3) provenance, SBOMs and reproducible `.mcpb` builds.
+
+**Quick start:** download `google-contatos-<version>.mcpb` from [Releases](https://github.com/danielsdian/mcp-google-contatos/releases) and open it in Claude Desktop ([details](#-claude-desktop)), or build from source (Node.js 22+):
+
+```bash
+git clone https://github.com/danielsdian/mcp-google-contatos.git && cd mcp-google-contatos
+npm ci && npm run check
+```
+
+**Get help and contribute:** report bugs or ideas in [Issues](https://github.com/danielsdian/mcp-google-contatos/issues), send changes via pull request ([CONTRIBUTING.md](CONTRIBUTING.md)), and report vulnerabilities privately ([SECURITY.md](SECURITY.md)). Issues and pull requests are welcome in **Portuguese or English**. Full interface reference: [docs/INTERFACES.md](docs/INTERFACES.md).
+
+**Links rápidos:** [Ferramentas](#-ferramentas) · [Escrita](#-escrita-opcional) · [Configuração](#-configuração-uma-vez) · [Claude Desktop](#-claude-desktop) · [Servidor remoto](#-servidor-remoto) · [Segurança](#-segurança-e-lgpd) · [Caso de segurança](ASSURANCE_CASE.md) · [Desenvolvimento](#-desenvolvimento) · [Contribuir](#-comunidade-segurança-e-contribuição)
+
+---
 
 ## 🧰 Ferramentas
 
@@ -30,7 +50,7 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 
 ### Comparar com o ERP
 
-Com os conectores `superlogica-erp` e `google-contatos` ligados, peça ao Claude algo como *"compare os inquilinos do ERP com os meus contatos do Google"*. O Claude lê as pessoas no ERP (`listar_pessoas`, com `papel` para só inquilinos ou proprietários) e as envia, em lotes de até 500, para `comparar_contatos_erp_google`. A ferramenta lê a agenda inteira (até 20 mil contatos) e, para cada pessoa, devolve:
+Com os conectores `superlogica-erp` ([mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias)) e `google-contatos` ligados, peça ao Claude algo como *"compare os inquilinos do ERP com os meus contatos do Google"*. O Claude lê as pessoas no ERP (`listar_pessoas`, com `papel` para só inquilinos ou proprietários) e as envia, em lotes de até 500, para `comparar_contatos_erp_google`. A ferramenta lê a agenda inteira (até 20 mil contatos) e, para cada pessoa, devolve:
 
 | Situação | Significado |
 | :---- | :---- |
@@ -100,14 +120,14 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 
 ## 💻 Claude Desktop
 
-Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases](https://github.com/danielsdian/mcp-superlogica-imobiliarias/releases) (dois cliques) e preencha client ID, client secret e refresh token (gerado no passo 5 acima). Os segredos ficam no cofre do sistema. Ou configure à mão:
+Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases](https://github.com/danielsdian/mcp-google-contatos/releases) (dois cliques) e preencha client ID, client secret e refresh token (gerado no passo 5 acima). Os segredos ficam no cofre do sistema. Ou configure à mão:
 
 ```json
 {
   "mcpServers": {
     "google-contatos": {
       "command": "node",
-      "args": ["C:\\Users\\voce\\mcp-imobiliarias\\connectors\\google-contatos\\dist\\index.js"],
+      "args": ["C:\\Users\\voce\\mcp-google-contatos\\dist\\index.js"],
       "env": {
         "GOOGLE_CLIENT_ID": "...",
         "GOOGLE_CLIENT_SECRET": "...",
@@ -120,7 +140,7 @@ Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases
 
 ## 🌐 Servidor remoto
 
-Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](DOCKER.md).
+Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `2.3.3`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](DOCKER.md).
 
 **Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-google-contatos --signer-workflow danielsdian/mcp-google-contatos/.github/workflows/docker.yml` ([detalhes](DOCKER.md#verificar-releases-e-imagens)). Imagens:
 
@@ -128,14 +148,24 @@ Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-google-contatos` (`:
 
 A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx imagetools inspect ghcr.io/danielsdian/mcp-google-contatos:<versão> --format '{{json .Provenance}}'` (troque `.Provenance` por `.SBOM`). O atestado Sigstore vale para as imagens versionadas publicadas a partir desta versão.
 
-## 🔒 Segurança
+## 🔒 Segurança e LGPD
 
-Somente leitura por padrão (escopo `contacts.readonly`; o único POST é a troca do refresh token por um access token, que fica só em memória). A escrita opcional usa só duas rotas fixas (`people:createContact` e `people/{id}:updateContact`), com prévia, `confirmar` + `idPrevia` e auditoria. Toda resposta passa pela máscara LGPD aplicada pelo núcleo compartilhado ([`packages/core`](https://github.com/danielsdian/mcp-superlogica-imobiliarias/tree/main/packages/core)) antes de qualquer dado chegar ao Claude. Veja o [caso de segurança](ASSURANCE_CASE.md) e a [política de segurança](SECURITY.md).
+Somente leitura por padrão (escopo `contacts.readonly`; o único POST é a troca do refresh token por um access token, que fica só em memória). A escrita opcional usa só duas rotas fixas (`people:createContact` e `people/{id}:updateContact`), com prévia, `confirmar` + `idPrevia` e auditoria. Toda resposta passa pela máscara LGPD aplicada pelo núcleo compartilhado ([`@danielsdian/mcp-core`](https://github.com/danielsdian/mcp-superlogica-imobiliarias/tree/main/packages/core), instalado do npm com versão exata) antes de qualquer dado chegar ao Claude. Veja o [caso de segurança](ASSURANCE_CASE.md) e a [política de segurança](SECURITY.md).
 
-[⬅️ Voltar ao catálogo de conectores](https://github.com/danielsdian/mcp-superlogica-imobiliarias)
-<!-- release: imutavel -->
+---
 
-## Desenvolvimento
+## 🩺 Solução de problemas
+
+- **O conector não aparece no Claude Desktop:** na extensão `.mcpb`, veja **Configurações > Extensões** (campos obrigatórios e o log da extensão). Na configuração manual, confira o caminho em `args` e reinicie o app. Logs: `%APPDATA%\Claude\logs\mcp-server-<nome>.log` (Windows) ou `~/Library/Logs/Claude/mcp-server-<nome>.log` (macOS).
+- **"Erro de configuração: faltam as variáveis…":** faltou `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` ou `GOOGLE_REFRESH_TOKEN` no bloco `env`.
+- **Erro de autenticação depois de uns dias:** o app OAuth ficou em "Teste", e o Google invalida o refresh token a cada 7 dias. Publique o app e gere o token de novo ([Configuração](#-configuração-uma-vez), passos 3 e 5).
+- **HTTP 403 ao gravar:** o token é só de leitura. Gere outro com `npm run google:auth -- --escrita` ([Escrita](#-escrita-opcional)).
+- **"Resposta truncada":** peça ao Claude para filtrar mais ou paginar; o limite é `MCP_MAX_RESPONSE_CHARS`.
+- **Container `unhealthy` no `docker compose ps`:** o `HEALTHCHECK` da imagem falhou; o que ele confere está em [DOCKER.md](DOCKER.md#operação).
+
+---
+
+## 🔧 Desenvolvimento
 
 ```bash
 npm ci
@@ -143,4 +173,21 @@ npm run check   # typecheck, Biome, testes, markdown, build e docs/INTERFACES.md
 npm run mcpb    # extensão .mcpb em dist-mcpb/
 ```
 
-O núcleo `@mcp-imobiliarias/core` vem do npm (`@danielsdian/mcp-core`, versão exata no `package.json`). Contribuições: [CONTRIBUTING.md](CONTRIBUTING.md); segurança: [SECURITY.md](SECURITY.md) e [caso de segurança](ASSURANCE_CASE.md).
+O núcleo `@mcp-imobiliarias/core` vem do npm (`@danielsdian/mcp-core`, versão exata no `package.json`); mudanças nele são feitas no [mcp-superlogica-imobiliarias](https://github.com/danielsdian/mcp-superlogica-imobiliarias). Regras para assistentes de IA ficam em [`AGENTS.md`](AGENTS.md).
+
+---
+
+## 🤝 Comunidade, segurança e contribuição
+
+[![Good First Issues](https://img.shields.io/github/issues/danielsdian/mcp-google-contatos/good%20first%20issue?label=good%20first%20issues&color=2E7D32)](https://github.com/danielsdian/mcp-google-contatos/labels/good%20first%20issue)
+
+O projeto tem um único mantenedor e procura mais gente. Para começar, escolha uma das issues marcadas [`good first issue`](https://github.com/danielsdian/mcp-google-contatos/labels/good%20first%20issue), leia o [guia de contribuição](CONTRIBUTING.md) (inclusive o sign-off DCO em todo commit) e abra o PR; o CI confere o resto.
+
+- **Dúvidas e suporte:** veja [SUPPORT.md](.github/SUPPORT.md).
+- **Contribuir:** leia o [guia de contribuição](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
+- **Segurança:** reporte vulnerabilidades em particular, conforme a [política de segurança](SECURITY.md).
+- **Governança:** [GOVERNANCE.md](GOVERNANCE.md). Mudanças em [CHANGELOG.md](CHANGELOG.md).
+- **Licença:** [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`). Você pode usar, estudar, modificar e redistribuir o código, inclusive comercialmente, desde que mantenha a mesma licença e publique o código-fonte das suas modificações, **também quando oferecer o software pela rede** (por exemplo, como serviço). Para usar sem essas obrigações, por exemplo num produto fechado, fale com o mantenedor sobre uma licença comercial.
+
+Este projeto é independente e não tem vínculo com o Google, a Superlógica ou a Anthropic. Os nomes são usados só para identificar os sistemas com que ele se integra.
+<!-- release: imutavel -->
