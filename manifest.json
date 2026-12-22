@@ -4,6 +4,7 @@
   "display_name": "Google Contatos",
   "version": "2.3.5",
   "description": "Google Contatos (People API): busca, comparação com o ERP e, se ligada, criação e correção de contatos com prévia.",
+  "icon": "icon.png",
   "author": {
     "name": "Colaboradores do mcp-google-contatos",
     "url": "https://github.com/danielsdian/mcp-google-contatos"
