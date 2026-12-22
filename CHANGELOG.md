@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.4.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.5...v2.4.0) (2026-12-22)
+
+
+### Adicionado
+
+* ícone da extensão .mcpb e banner de social preview ([#17](https://github.com/danielsdian/mcp-google-contatos/issues/17)) ([c20dec6](https://github.com/danielsdian/mcp-google-contatos/commit/c20dec6cf851bde42b2b77b28483a3dfa0aeb93d))
+* outputSchema nas leituras e parâmetros explicados nas descrições ([#16](https://github.com/danielsdian/mcp-google-contatos/issues/16)) ([efc12da](https://github.com/danielsdian/mcp-google-contatos/commit/efc12da611c0603e8ace36a6a71c422a9e6d1e93))
+
 ## [2.3.5](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.4...v2.3.5) (2026-12-22)
 
 
