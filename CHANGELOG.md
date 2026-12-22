@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/danielsdian/mcp-google-contatos/compare/v2.4.0...v2.4.1) (2026-12-22)
+
+
+### Corrigido
+
+* comparar não cita ferramentas de escrita quando a escrita está desligada ([#21](https://github.com/danielsdian/mcp-google-contatos/issues/21)) ([aed63a4](https://github.com/danielsdian/mcp-google-contatos/commit/aed63a437bd48cbbef982ca90e0f52317b697ee4))
+
 ## [2.4.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.3.5...v2.4.0) (2026-12-22)
 
 
