@@ -5,7 +5,7 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 - **Pacote:** `@mcp-imobiliarias/google-contatos`
 - **Entrada:** `connectors/google-contatos/dist/index.js`
 - **Credenciais:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
-- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-imobiliarias --bundle google-contatos-v<versão>.sigstore.json` ([detalhes](../../README.md#verify-releases))
+- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-superlogica-imobiliarias --bundle google-contatos-v<versão>.sigstore.json` ([detalhes](../../README.md#verify-releases))
 
 ## 🧰 Ferramentas
 
@@ -90,7 +90,7 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 
 ## 💻 Claude Desktop
 
-Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases](https://github.com/danielsdian/mcp-imobiliarias/releases) (dois cliques) e preencha client ID, client secret e refresh token (gerado no passo 5 acima). Os segredos ficam no cofre do sistema. Ou configure à mão:
+Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases](https://github.com/danielsdian/mcp-superlogica-imobiliarias/releases) (dois cliques) e preencha client ID, client secret e refresh token (gerado no passo 5 acima). Os segredos ficam no cofre do sistema. Ou configure à mão:
 
 ```json
 {
@@ -110,13 +110,13 @@ Mais simples: instale a extensão `google-contatos-<versão>.mcpb` das [releases
 
 ## 🌐 Servidor remoto
 
-Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-imobiliarias/google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](../../DOCKER.md).
+Imagem pronta, para amd64 e arm64: `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos` (`:nightly` a cada merge; `:latest` e versões fixas, como `1.0.0`). O refresh token é gerado no seu computador e copiado para o `env/google.env` do servidor. Exemplo de `compose.yaml` e regras de exposição em [DOCKER.md](../../DOCKER.md).
 
-**Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-imobiliarias --signer-workflow danielsdian/mcp-imobiliarias/.github/workflows/docker.yml` ([detalhes](../../README.md#verify-releases)). Imagens:
+**Verificar a imagem:** as imagens versionadas têm atestado de proveniência Sigstore. Confira com `gh attestation verify oci://<imagem>:<versão> --repo danielsdian/mcp-superlogica-imobiliarias --signer-workflow danielsdian/mcp-superlogica-imobiliarias/.github/workflows/docker.yml` ([detalhes](../../README.md#verify-releases)). Imagens:
 
-- `ghcr.io/danielsdian/mcp-imobiliarias/google-contatos:<versão>`
+- `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos:<versão>`
 
-A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx imagetools inspect ghcr.io/danielsdian/mcp-imobiliarias/google-contatos:<versão> --format '{{json .Provenance}}'` (troque `.Provenance` por `.SBOM`). O atestado Sigstore vale para as imagens versionadas publicadas a partir desta versão.
+A proveniência e o SBOM do BuildKit ficam na própria imagem: `docker buildx imagetools inspect ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos:<versão> --format '{{json .Provenance}}'` (troque `.Provenance` por `.SBOM`). O atestado Sigstore vale para as imagens versionadas publicadas a partir desta versão.
 
 ## 🔒 Segurança
 
