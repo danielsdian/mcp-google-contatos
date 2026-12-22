@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18576/badge)](https://www.bestpractices.dev/projects/18576) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18576/baseline)](https://www.bestpractices.dev/projects/18576/baseline-3) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-google-contatos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-google-contatos)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-google-contatos?label=release&color=blue)](https://github.com/danielsdian/mcp-google-contatos/releases)
