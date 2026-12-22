@@ -1,7 +1,7 @@
 {
   "name": "@mcp-imobiliarias/google-contatos",
   "version": "2.4.1",
-  "description": "Conector MCP somente leitura para o Google Contatos (People API)",
+  "description": "Conector MCP para o Google Contatos (People API): somente leitura por padrão, escrita opcional com prévia",
   "type": "module",
   "private": true,
   "license": "AGPL-3.0-only",
