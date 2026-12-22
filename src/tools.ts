@@ -38,7 +38,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
       name: "buscar_contatos_google",
       title: "Buscar contatos no Google",
       description:
-        "Busca na agenda pelo começo de nome, telefone, e-mail ou empresa e devolve id, nome, telefones, e-mails e empresa dos primeiros resultados, até o limite e sem página seguinte; lista vazia se nada bater. Não serve para percorrer a agenda (listar_contatos_google) nem para a ficha completa (detalhar_contato_google).",
+        "Busca na agenda e devolve id, nome, telefones, e-mails e empresa dos primeiros resultados, até o limite e sem página seguinte; lista vazia se nada bater. busca casa o começo de palavras de nome, telefone, e-mail ou empresa (ex.: Silv acha Maria Silva), não trechos do meio. A primeira busca da sessão faz antes a busca vazia que a People API exige. Para percorrer a agenda: listar_contatos_google; ficha completa: detalhar_contato_google.",
       outputShape: { itens: z.array(registro).optional().describe(CAMPOS_CONTATO) },
       inputShape: {
         busca: z.string().min(1).max(200).describe("Nome, telefone, e-mail ou empresa."),
@@ -61,7 +61,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
       name: "listar_contatos_google",
       title: "Listar contatos do Google",
       description:
-        "Lista a agenda em páginas, dos contatos alterados há menos tempo aos mais antigos, com id, nome, telefones e e-mails. Cada página é uma chamada à People API e traz o total e proximaPagina, que vai na chamada seguinte e some na última. Para achar alguém, use buscar_contatos_google; para cruzar com o ERP, comparar_contatos_erp_google.",
+        "Lista a agenda em páginas, dos contatos alterados há menos tempo aos mais antigos, com id, nome, telefones e e-mails. Cada página é uma chamada à People API e traz o total e proximaPagina, um token opaco que vai na chamada seguinte e some na última; mantenha o mesmo porPagina ao seguir os tokens. Para achar alguém, use buscar_contatos_google; para cruzar com o ERP, comparar_contatos_erp_google.",
       outputShape: {
         total: z.number().optional().describe("Contatos na agenda inteira."),
         proximaPagina: z.string().optional().describe("Vai na chamada seguinte; some na última página."),
