@@ -96,7 +96,9 @@ describe("imports e núcleo", () => {
     };
     const nucleo = lock.packages["node_modules/@mcp-imobiliarias/core"];
     expect(nucleo?.name).toBe("@danielsdian/mcp-core");
-    expect(nucleo?.resolved).toMatch(/^https:\/\/registry\.npmjs\.org\/@danielsdian\/mcp-core\/-\/mcp-core-[\d.]+\.tgz$/);
+    expect(nucleo?.resolved).toMatch(
+      /^https:\/\/registry\.npmjs\.org\/@danielsdian\/mcp-core\/-\/mcp-core-[\d.]+\.tgz$/,
+    );
     expect(nucleo?.integrity).toMatch(/^sha512-/);
     expect(pkg.dependencies["@mcp-imobiliarias/core"]).toBe(`npm:@danielsdian/mcp-core@${nucleo?.version}`);
   });
@@ -238,7 +240,13 @@ describe("GitHub Actions e SLSA Build Level 3", () => {
 
   it("release: quem chama o docker.yml concede as permissões de todos os jobs dele", () => {
     const chamador = job(release, `imagens-${CURTO}`);
-    for (const p of ["packages: write", "id-token: write", "attestations: write", "actions: read", "security-events: write"]) {
+    for (const p of [
+      "packages: write",
+      "id-token: write",
+      "attestations: write",
+      "actions: read",
+      "security-events: write",
+    ]) {
       expect(chamador).toContain(p);
     }
   });
