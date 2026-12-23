@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it, vi } from "vitest";
+import { loadGoogleConfig } from "../src/config.js";
 import { createGoogleServer } from "../src/server.js";
 
 /**
@@ -111,7 +112,21 @@ describe("handshake MCP", () => {
       createGoogleServer({ ...CFG, escrita: false }, nada as never).connect(a as never),
       client.connect(b),
     ]);
-    expect(client.getServerVersion()).toMatchObject({ name: "google-contatos", version: pkg.version });
+    expect(client.getServerVersion()).toMatchObject({ name: "Google Contatos", version: pkg.version });
+    await client.close();
+  });
+
+  it("usa MCP_NOME, sem espaços nas pontas, para distinguir duas agendas", async () => {
+    const config = loadGoogleConfig({
+      GOOGLE_CLIENT_ID: "i",
+      GOOGLE_CLIENT_SECRET: "s",
+      GOOGLE_REFRESH_TOKEN: "r",
+      MCP_NOME: " Contatos Pessoal ",
+    });
+    const client = new Client({ name: "contrato", version: "0.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createGoogleServer(config, nada as never).connect(a as never), client.connect(b)]);
+    expect(client.getServerVersion()?.name).toBe("Contatos Pessoal");
     await client.close();
   });
 });

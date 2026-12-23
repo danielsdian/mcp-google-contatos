@@ -12,6 +12,8 @@ import { googleContactsTools } from "./tools.js";
 import { VERSAO } from "./versao.js";
 
 export const GOOGLE_SERVER_NAME = "google-contatos";
+/** O Claude preenche o nome do conector a partir do handshake; o dos logs segue GOOGLE_SERVER_NAME. */
+export const GOOGLE_SERVER_TITLE = "Google Contatos";
 
 export function createGoogleServer(
   config: GoogleServerConfig,
@@ -48,7 +50,7 @@ export function fabricaGoogle(
   return () =>
     createMcpServer(
       {
-        name: GOOGLE_SERVER_NAME,
+        name: config.nomeExibicao ?? GOOGLE_SERVER_TITLE,
         version: VERSAO,
         instructions: instrucoes,
         tools: googleContactsTools(client, escrita),
