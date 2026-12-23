@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.4.1...v2.5.0) (2026-12-23)
+
+
+### Adicionado
+
+* anuncia um nome legível no handshake e aceita MCP_NOME ([#26](https://github.com/danielsdian/mcp-google-contatos/issues/26)) ([c9fb649](https://github.com/danielsdian/mcp-google-contatos/commit/c9fb649bd3c98bd8fb276dd30b55b98a9c700e10))
+
 ## [2.4.1](https://github.com/danielsdian/mcp-google-contatos/compare/v2.4.0...v2.4.1) (2026-12-22)
 
 
