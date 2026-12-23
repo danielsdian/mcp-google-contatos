@@ -118,8 +118,6 @@ Um usuário fora de `MCP_OAUTH_USUARIOS` recebe `403`; token vencido, de outro e
 
 Cada release traz `SHA256SUMS.txt`, SBOM CycloneDX, VEX, proveniência [SLSA Build Level 3](ASSURANCE_CASE.md#conformidade-slsa-build-level-3) e atestado Sigstore do GitHub; a imagem Docker tem SBOM e proveniência do BuildKit.
 
-> **Versões do monorepo:** até `google-contatos-v2.3.3`, o conector era publicado pelo monorepo. Para essas versões, use `--repo danielsdian/mcp-superlogica-imobiliarias` (ou `danielsdian/mcp-imobiliarias`, até `google-contatos-v2.3.2`), os workflows e a `--source-uri` de lá, e a imagem `ghcr.io/danielsdian/mcp-superlogica-imobiliarias/google-contatos` (ou `ghcr.io/danielsdian/mcp-imobiliarias/google-contatos`).
-
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-google-contatos \
