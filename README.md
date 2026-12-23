@@ -118,6 +118,7 @@ Para revogar o acesso a qualquer momento: [myaccount.google.com/permissions](htt
 | `MCP_TIMEOUT_MS` | `20000` | Tempo máximo de espera por resposta |
 | `MCP_MAX_RESPONSE_CHARS` | `40000` | Tamanho máximo da resposta; acima disso é cortada em registros inteiros, com aviso |
 | `MCP_MASK_SENSITIVE` | `true` | Mascara CPF/CNPJ e dados bancários |
+| `MCP_NOME` | `Google Contatos` | Nome que o Claude mostra ao adicionar o conector, útil com duas agendas |
 
 ## 💻 Claude Desktop
 

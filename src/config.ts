@@ -16,6 +16,8 @@ export type GoogleServerConfig = CommonConfig &
     auditoriaArquivo?: string;
     /** Frase sobre esta agenda nas instruções ao Claude (GOOGLE_CONTATOS_DESCRICAO), para quem liga mais de uma. */
     descricao?: string;
+    /** Nome do conector no cliente (MCP_NOME), para distinguir duas agendas. */
+    nomeExibicao?: string;
   };
 
 function parseEscrita(raw: string | undefined): boolean {
@@ -39,5 +41,6 @@ export function loadGoogleConfig(env: Env = process.env): GoogleServerConfig {
     escrita: parseEscrita(env.GOOGLE_CONTATOS_ESCRITA),
     auditoriaArquivo: env.GOOGLE_CONTATOS_AUDITORIA_ARQUIVO?.trim() || undefined,
     descricao: env.GOOGLE_CONTATOS_DESCRICAO?.trim() || undefined,
+    nomeExibicao: env.MCP_NOME?.trim() || undefined,
   };
 }
