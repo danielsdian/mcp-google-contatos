@@ -4,7 +4,7 @@
  * Testes de propriedade (fuzzing) com fast-check: telefones em formatos variados, a comparação com
  * o ERP e a normalização de nomes, com milhares de entradas geradas em vez de exemplos fixos.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { compararComErp, normalizarNome } from "../src/comparacao.js";
 import { mesmoTelefone, normalizarTelefone } from "../src/telefone.js";
@@ -29,8 +29,8 @@ function formatos(d: string, n: string): string[] {
 }
 
 describe("propriedades: telefones e comparação com o ERP", () => {
-  it("o mesmo celular em qualquer formato é o mesmo telefone", () => {
-    fc.assert(
+  it("o mesmo celular em qualquer formato é o mesmo telefone", async () => {
+    await fc.assert(
       fc.property(ddd, celular8, fc.nat(4), fc.nat(4), (d, n, i, j) => {
         const lista = formatos(d, n);
         const a = normalizarTelefone(lista[i]);
@@ -42,8 +42,8 @@ describe("propriedades: telefones e comparação com o ERP", () => {
     );
   });
 
-  it("pessoa do ERP com o mesmo celular na agenda nunca sai como ausente no Google", () => {
-    fc.assert(
+  it("pessoa do ERP com o mesmo celular na agenda nunca sai como ausente no Google", async () => {
+    await fc.assert(
       fc.property(ddd, celular8, fc.nat(4), fc.nat(4), fc.string(), (d, n, i, j, nome) => {
         const lista = formatos(d, n);
         const agenda = [
@@ -56,7 +56,7 @@ describe("propriedades: telefones e comparação com o ERP", () => {
     );
   });
 
-  it("qualquer agenda e qualquer lista do ERP passam sem erro, e o resumo fecha a conta", () => {
+  it("qualquer agenda e qualquer lista do ERP passam sem erro, e o resumo fecha a conta", async () => {
     const pessoa = fc.record({
       id: fc.option(fc.nat(), { nil: undefined }),
       nome: fc.string(),
@@ -72,7 +72,7 @@ describe("propriedades: telefones e comparação com o ERP", () => {
       },
       { requiredKeys: [] },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(pessoa, { maxLength: 8 }), fc.array(contato, { maxLength: 8 }), (pessoas, agenda) => {
         const r = compararComErp(pessoas, agenda, { incluirIguais: true });
         const { pessoas_erp, iguais, divergentes, ausentes_no_google } = r.resumo;
@@ -82,8 +82,8 @@ describe("propriedades: telefones e comparação com o ERP", () => {
     );
   });
 
-  it("normalizar um nome duas vezes não muda nada, e acento e caixa não contam", () => {
-    fc.assert(
+  it("normalizar um nome duas vezes não muda nada, e acento e caixa não contam", async () => {
+    await fc.assert(
       fc.property(fc.string(), (nome) => {
         const n = normalizarNome(nome);
         expect(normalizarNome(n)).toBe(n);
