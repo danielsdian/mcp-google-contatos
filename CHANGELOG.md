@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.5.0...v3.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* quem está em MCP_OAUTH_USUARIOS por e-mail precisa de um access token com email_verified: true; o acesso pelo sub não muda.
+
+### Corrigido
+
+* atualizar o núcleo para 0.13.0 (e-mail verificado no OAuth e máscara) ([#38](https://github.com/danielsdian/mcp-google-contatos/issues/38)) ([ed27933](https://github.com/danielsdian/mcp-google-contatos/commit/ed279334434dc9270f21c83836da0f1e32775330))
+
 ## [2.5.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.4.1...v2.5.0) (2026-12-23)
 
 
