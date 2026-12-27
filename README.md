@@ -4,7 +4,9 @@
 
 [![CI](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/mcp-google-contatos/actions/workflows/codeql.yml)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18576/badge)](https://www.bestpractices.dev/projects/18576) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18576/baseline)](https://www.bestpractices.dev/projects/18576/baseline-3) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/mcp-google-contatos/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/mcp-google-contatos)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18576/badge)](https://www.bestpractices.dev/projects/18576)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18576/baseline)](https://www.bestpractices.dev/projects/18576/baseline-3)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-google-contatos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-google-contatos)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-google-contatos?label=release&color=blue)](https://github.com/danielsdian/mcp-google-contatos/releases)
@@ -19,7 +21,7 @@ Servidor MCP para a agenda do Google Contatos (People API). Funciona com conta G
 - **Pacote:** `@mcp-imobiliarias/google-contatos`
 - **Entrada:** `dist/index.js`
 - **Credenciais:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`
-- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-google-contatos --bundle v<versão>.sigstore.json` ([detalhes](DOCKER.md#verificar-releases-e-imagens))
+- **Verificar a extensão `.mcpb`:** `gh attestation verify google-contatos-<versão>.mcpb --repo danielsdian/mcp-google-contatos` ([detalhes](DOCKER.md#verificar-releases-e-imagens))
 
 ## 🌎 Overview (English)
 
