@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.0...v3.0.1) (2026-12-28)
+
+
+### Corrigido
+
+* **contatos:** melhorar descrições das ferramentas (TDQS) ([#41](https://github.com/danielsdian/mcp-google-contatos/issues/41)) ([07d634a](https://github.com/danielsdian/mcp-google-contatos/commit/07d634ac43c2ab4c7a291d3f6ced538d0b4e021a))
+
 ## [3.0.0](https://github.com/danielsdian/mcp-google-contatos/compare/v2.5.0...v3.0.0) (2026-12-27)
 
 
