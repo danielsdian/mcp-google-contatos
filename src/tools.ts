@@ -67,7 +67,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
       name: "listar_contatos_google",
       title: "Listar contatos do Google",
       description:
-        "Lista a agenda em páginas, dos contatos alterados há menos tempo aos mais antigos, com id, nome, telefones e e-mails. Cada página é uma chamada à People API e traz o total da agenda e proximaPagina, um token opaco que vai na chamada seguinte e some na última; mantenha o mesmo porPagina ao seguir os tokens. Para achar alguém, use buscar_contatos_google; para cruzar com o ERP, comparar_contatos_erp_google.",
+        "Lista a agenda em páginas, dos contatos alterados há menos tempo aos mais antigos, com id, nome, telefones e e-mails. Cada página é uma chamada à People API e traz o total da agenda e proximaPagina, um token opaco que vai na chamada seguinte e some na última; siga os tokens em ordem, com o mesmo porPagina, pois não há como pular páginas. Para achar alguém, use buscar_contatos_google; para cruzar com o ERP, comparar_contatos_erp_google.",
       outputShape: {
         total: z.number().optional().describe("Contatos na agenda inteira."),
         proximaPagina: z.string().optional().describe("Vai na chamada seguinte; some na última página."),
@@ -118,7 +118,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "comparar_contatos_erp_google",
       title: "Comparar contatos do ERP com o Google",
-      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com a agenda deste servidor por telefone, e-mail ou nome, e classifica cada uma em divergente, ausente_no_google ou igual (só com incluirIguais), com o que falta e avisos. Lê a agenda a cada chamada: envie todas juntas, mesmo que seja uma; para só achar contato, use buscar_contatos_google.${escrita ? COMPARAR_COM_ESCRITA : COMPARAR_SO_LEITURA}`,
+      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com esta agenda por telefone (sem DDD, pelos 8 finais) ou e-mail, e classifica em divergente, ausente_no_google ou igual (só com incluirIguais); o nome só vale sem nada em comum, e sai divergente. Lê a agenda a cada chamada: envie todas juntas; para só achar contato, use buscar_contatos_google.${escrita ? COMPARAR_COM_ESCRITA : COMPARAR_SO_LEITURA}`,
       outputShape: {
         resumo: z
           .looseObject({})
