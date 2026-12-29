@@ -118,7 +118,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
     {
       name: "comparar_contatos_erp_google",
       title: "Comparar contatos do ERP com o Google",
-      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com esta agenda por telefone (sem DDD, pelos 8 finais) ou e-mail: divergente, ausente_no_google ou igual (só com incluirIguais). Sem telefone nem e-mail em comum, a pessoa é procurada pelo nome, ignorando acentos e maiúsculas, e o achado sai divergente, com aviso para confirmar. Cada item traz o que falta de cada lado e os avisos, como possíveis duplicados no Google. Como cada chamada lê a agenda, envie todas as pessoas juntas. Para só achar um contato, use buscar_contatos_google.${escrita ? COMPARAR_COM_ESCRITA : COMPARAR_SO_LEITURA}`,
+      description: `Compara até ${MAX_PESSOAS_COMPARACAO} pessoas do ERP com esta agenda por telefone (sem DDD, pelos 8 finais) ou e-mail: divergente, ausente_no_google ou igual (só com incluirIguais).\n\nSem telefone nem e-mail em comum, a pessoa é procurada pelo nome, ignorando acentos e maiúsculas, e o achado sai divergente, com aviso para confirmar.\n\nCada item traz o que falta de cada lado e os avisos, como possíveis duplicados no Google.\n\nComo cada chamada lê a agenda, envie todas as pessoas juntas. Para só achar um contato, use buscar_contatos_google.${escrita ? COMPARAR_COM_ESCRITA : COMPARAR_SO_LEITURA}`,
       outputShape: {
         resumo: z
           .looseObject({})
