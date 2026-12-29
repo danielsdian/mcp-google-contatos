@@ -20,7 +20,7 @@
 import { ApiError, defaultFetch, type FetchLike } from "@mcp-imobiliarias/core/http.js";
 import { type GoogleContactsClient, PEOPLE_BASE_URL, RESOURCE_NAME, simplificarContato } from "../client.js";
 import { normalizarEmail } from "../comparacao.js";
-import { mesmoTelefone, normalizarTelefone } from "../telefone.js";
+import { mesmoTelefone, normalizarTelefone, type TelefoneNormalizado } from "../telefone.js";
 import { Auditoria } from "./auditoria.js";
 import { hashConteudo, Previas } from "./previa.js";
 
@@ -114,6 +114,75 @@ function observacaoParaGravar(texto: string): string {
   const t = texto.trim();
   if (!t) throw new ApiError("A observação não pode ficar vazia.");
   return t;
+}
+
+/** Nome novo do contato, ou undefined se não foi pedido ou já é o atual. */
+function nomeNovo(atual: PessoaEditavel, pedido: string | undefined): string | undefined {
+  if (pedido === undefined) return undefined;
+  const nome = nomeParaGravar(pedido);
+  return nome === (atual.names?.[0]?.displayName ?? "") ? undefined : nome;
+}
+
+/** O número de um telefone do contato é um dos procurados. */
+function ehUmDestes(telefone: Telefone, procurados: TelefoneNormalizado[]): boolean {
+  const n = normalizarTelefone(telefone.value ?? "");
+  return n !== undefined && procurados.some((p) => mesmoTelefone(p, n));
+}
+
+/** Telefones do contato depois das remoções e inclusões; undefined se nada muda. */
+function telefonesNovos(
+  atuais: Telefone[],
+  adicionar: string[],
+  remover: string[],
+  avisos: string[],
+): Telefone[] | undefined {
+  const alvos = remover.map((t) => normalizarTelefone(t) ?? { chave: t, semDdd: false });
+  const mantidos = atuais.filter((t) => !ehUmDestes(t, alvos));
+  for (const [i, alvo] of alvos.entries()) {
+    if (!atuais.some((t) => ehUmDestes(t, [alvo])))
+      avisos.push(`Telefone a remover não está no contato: ${remover[i]}`);
+  }
+  const novos: Telefone[] = [];
+  for (const texto of adicionar) {
+    const valor = telefoneParaGravar(texto);
+    const n = normalizarTelefone(valor)!;
+    if ([...mantidos, ...novos].some((t) => ehUmDestes(t, [n]))) avisos.push(`Telefone já está no contato: ${texto}`);
+    else novos.push({ value: valor, type: "mobile" });
+  }
+  return novos.length || mantidos.length !== atuais.length ? [...mantidos, ...novos] : undefined;
+}
+
+/** E-mails do contato depois das remoções e inclusões; undefined se nada muda. */
+function emailsNovos(atuais: Email[], adicionar: string[], remover: string[], avisos: string[]): Email[] | undefined {
+  const alvos = remover.map(normalizarEmail);
+  const mantidos = atuais.filter((e) => !alvos.includes(normalizarEmail(e.value ?? "")));
+  for (const alvo of alvos) {
+    if (!atuais.some((e) => normalizarEmail(e.value ?? "") === alvo))
+      avisos.push(`E-mail a remover não está no contato: ${alvo}`);
+  }
+  const novos: Email[] = [];
+  for (const texto of adicionar) {
+    const valor = emailParaGravar(texto);
+    if ([...mantidos, ...novos].some((e) => normalizarEmail(e.value ?? "") === valor))
+      avisos.push(`E-mail já está no contato: ${valor}`);
+    else novos.push({ value: valor });
+  }
+  return novos.length || mantidos.length !== atuais.length ? [...mantidos, ...novos] : undefined;
+}
+
+/** Observações com o texto novo depois do que já existe; undefined se não foi pedido ou já está lá. */
+function biografiasNovas(atuais: Biografia[], pedido: string | undefined, avisos: string[]): Biografia[] | undefined {
+  if (pedido === undefined) return undefined;
+  const texto = observacaoParaGravar(pedido);
+  const [primeira, ...outras] = atuais;
+  const existente = primeira?.value ?? "";
+  if (existente.includes(texto)) {
+    avisos.push("A observação já está no contato.");
+    return undefined;
+  }
+  // Só acrescenta: o texto que já está no contato fica antes do novo.
+  const valor = existente ? `${existente}\n${texto}` : texto;
+  return [{ ...primeira, value: valor, contentType: "TEXT_PLAIN" }, ...outras];
 }
 
 /** Grupo do sistema que faz o contato aparecer em "Contatos"; vai junto do marcador na criação. */
@@ -231,100 +300,61 @@ export class GoogleContactsWriter {
     }
   }
 
+  /** Associações atuais mais o marcador; undefined se o contato já o tem. */
+  private async associacoesComMarcador(
+    atuais: Associacao[],
+    marcador: string,
+    avisos: string[],
+  ): Promise<Associacao[] | undefined> {
+    const grupo = await this.grupoDoMarcador(marcador);
+    // Só acrescenta: as associações atuais do contato vão inteiras no corpo, mais o marcador.
+    const comGrupo = atuais.filter((a) => grupoDe(a));
+    if (comGrupo.some((a) => grupoDe(a) === grupo)) {
+      avisos.push(`O contato já tem o marcador "${marcador.trim()}".`);
+      return undefined;
+    }
+    return [...comGrupo, associacao(grupo)];
+  }
+
+  /** Corpo do PATCH com só o que muda, os campos alterados e os avisos. Não grava nada. */
+  private async montarAtualizacao(p: PedidoAtualizacao, atual: PessoaEditavel) {
+    const avisos: string[] = [];
+    const nome = nomeNovo(atual, p.nome);
+    const telefones = telefonesNovos(
+      atual.phoneNumbers ?? [],
+      p.adicionarTelefones ?? [],
+      p.removerTelefones ?? [],
+      avisos,
+    );
+    const emails = emailsNovos(atual.emailAddresses ?? [], p.adicionarEmails ?? [], p.removerEmails ?? [], avisos);
+    const biografias = biografiasNovas(atual.biographies ?? [], p.acrescentarObservacao, avisos);
+    const associacoes =
+      p.marcador === undefined
+        ? undefined
+        : await this.associacoesComMarcador(atual.memberships ?? [], p.marcador, avisos);
+
+    // Só os campos pedidos entram no corpo e em updatePersonFields: o resto do contato fica intacto.
+    const mudancas: Array<[CampoEditavel, unknown]> = [
+      ["names", nome === undefined ? undefined : [{ unstructuredName: nome }]],
+      ["phoneNumbers", telefones],
+      ["emailAddresses", emails],
+      ["biographies", biografias],
+      ["memberships", associacoes],
+    ];
+    const corpo: PessoaEditavel = { etag: atual.etag };
+    const campos: CampoEditavel[] = [];
+    for (const [campo, valor] of mudancas) {
+      if (!valor) continue;
+      Object.assign(corpo, { [campo]: valor });
+      campos.push(campo);
+    }
+    return { corpo, campos, avisos, marcadorNovo: associacoes ? p.marcador?.trim() : undefined };
+  }
+
   async atualizar(p: PedidoAtualizacao): Promise<unknown> {
     if (!RESOURCE_NAME.test(p.id)) throw new ApiError(`Id inválido: "${p.id}". Use o valor "people/..." da busca.`);
     const atual = (await this.client.contatoParaEdicao(p.id)) as PessoaEditavel;
-    const avisos: string[] = [];
-    const campos: CampoEditavel[] = [];
-    const corpo: PessoaEditavel = { etag: atual.etag };
-
-    const nome = p.nome === undefined ? undefined : nomeParaGravar(p.nome);
-    // Só os campos pedidos entram no corpo e em updatePersonFields: o resto do contato fica intacto.
-    if (nome !== undefined && nome !== (atual.names?.[0]?.displayName ?? "")) {
-      corpo.names = [{ unstructuredName: nome }];
-      campos.push("names");
-    }
-
-    if (p.adicionarTelefones?.length || p.removerTelefones?.length) {
-      const remover = (p.removerTelefones ?? []).map((t) => normalizarTelefone(t) ?? { chave: t, semDdd: false });
-      const atuais = atual.phoneNumbers ?? [];
-      const mantidos = atuais.filter((t) => {
-        const n = normalizarTelefone(t.value ?? "");
-        return !(n && remover.some((r) => mesmoTelefone(r, n)));
-      });
-      for (const [i, r] of remover.entries()) {
-        if (
-          !atuais.some((t) => {
-            const n = normalizarTelefone(t.value ?? "");
-            return n && mesmoTelefone(n, r);
-          })
-        ) {
-          avisos.push(`Telefone a remover não está no contato: ${p.removerTelefones![i]}`);
-        }
-      }
-      const novos: Telefone[] = [];
-      for (const texto of p.adicionarTelefones ?? []) {
-        const valor = telefoneParaGravar(texto);
-        const n = normalizarTelefone(valor)!;
-        const jaTem = [...mantidos, ...novos].some((t) => {
-          const m = normalizarTelefone(t.value ?? "");
-          return m && mesmoTelefone(m, n);
-        });
-        if (jaTem) avisos.push(`Telefone já está no contato: ${texto}`);
-        else novos.push({ value: valor, type: "mobile" });
-      }
-      if (novos.length || mantidos.length !== atuais.length) {
-        corpo.phoneNumbers = [...mantidos, ...novos];
-        campos.push("phoneNumbers");
-      }
-    }
-
-    if (p.adicionarEmails?.length || p.removerEmails?.length) {
-      const remover = (p.removerEmails ?? []).map(normalizarEmail);
-      const atuais = atual.emailAddresses ?? [];
-      const mantidos = atuais.filter((e) => !remover.includes(normalizarEmail(e.value ?? "")));
-      for (const r of remover) {
-        if (!atuais.some((e) => normalizarEmail(e.value ?? "") === r))
-          avisos.push(`E-mail a remover não está no contato: ${r}`);
-      }
-      const novos: Email[] = [];
-      for (const texto of p.adicionarEmails ?? []) {
-        const valor = emailParaGravar(texto);
-        if ([...mantidos, ...novos].some((e) => normalizarEmail(e.value ?? "") === valor))
-          avisos.push(`E-mail já está no contato: ${valor}`);
-        else novos.push({ value: valor });
-      }
-      if (novos.length || mantidos.length !== atuais.length) {
-        corpo.emailAddresses = [...mantidos, ...novos];
-        campos.push("emailAddresses");
-      }
-    }
-
-    if (p.acrescentarObservacao !== undefined) {
-      const texto = observacaoParaGravar(p.acrescentarObservacao);
-      const [primeira, ...outras] = atual.biographies ?? [];
-      const existente = primeira?.value ?? "";
-      if (existente.includes(texto)) avisos.push("A observação já está no contato.");
-      else {
-        // Só acrescenta: o texto que já está no contato fica antes do novo.
-        const valor = existente ? `${existente}\n${texto}` : texto;
-        corpo.biographies = [{ ...primeira, value: valor, contentType: "TEXT_PLAIN" }, ...outras];
-        campos.push("biographies");
-      }
-    }
-
-    let marcadorNovo: string | undefined;
-    if (p.marcador !== undefined) {
-      const grupo = await this.grupoDoMarcador(p.marcador);
-      // Só acrescenta: as associações atuais do contato vão inteiras no corpo, mais o marcador.
-      const atuais = (atual.memberships ?? []).filter((a) => grupoDe(a));
-      if (atuais.some((a) => grupoDe(a) === grupo)) avisos.push(`O contato já tem o marcador "${p.marcador.trim()}".`);
-      else {
-        corpo.memberships = [...atuais, associacao(grupo)];
-        campos.push("memberships");
-        marcadorNovo = p.marcador.trim();
-      }
-    }
+    const { corpo, campos, avisos, marcadorNovo } = await this.montarAtualizacao(p, atual);
 
     if (campos.length === 0) return { acao: "nada_a_gravar", id: p.id, avisos };
 
