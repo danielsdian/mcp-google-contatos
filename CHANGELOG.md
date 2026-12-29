@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.4](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.3...v3.0.4) (2026-12-29)
+
+
+### Corrigido
+
+* **contatos:** separar em parágrafos a descrição da comparação (TDQS) ([#50](https://github.com/danielsdian/mcp-google-contatos/issues/50)) ([d3324a9](https://github.com/danielsdian/mcp-google-contatos/commit/d3324a935f5a5c16ef639d74b46fd6a44c2448f9))
+
 ## [3.0.3](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.2...v3.0.3) (2026-12-29)
 
 
