@@ -8,6 +8,8 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18576/badge)](https://www.bestpractices.dev/projects/18576)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18576/baseline)](https://www.bestpractices.dev/projects/18576/baseline-3)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=danielsdian_mcp-google-contatos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=danielsdian_mcp-google-contatos)
+[![CodeFactor](https://www.codefactor.io/repository/github/danielsdian/mcp-google-contatos/badge)](https://www.codefactor.io/repository/github/danielsdian/mcp-google-contatos)
+[![Glama](https://glama.ai/mcp/servers/danielsdian/mcp-google-contatos/badges/score.svg)](https://glama.ai/mcp/servers/danielsdian/mcp-google-contatos)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 [![Release](https://img.shields.io/github/v/release/danielsdian/mcp-google-contatos?label=release&color=blue)](https://github.com/danielsdian/mcp-google-contatos/releases)
 [![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-blue)](LICENSE)
