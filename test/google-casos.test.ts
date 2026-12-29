@@ -89,6 +89,7 @@ describe("comparação com o ERP: bordas", () => {
   it("pessoa sem telefones nem e-mails achada só pelo nome", () => {
     const r = compararComErp([{ nome: "Bia" }], [{ resourceName: "people/c2", names: [{ displayName: "Bia" }] }]);
     expect(r.itens[0]).toMatchObject({ situacao: "divergente", encontrado_por: ["nome"] });
+    expect(r.itens[0]?.avisos?.join(" ")).toContain("Achado só pelo nome");
   });
 
   it("pessoa igual com os mesmos dados e telefone em 0800 sem e164", () => {
