@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.3](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.2...v3.0.3) (2026-12-29)
+
+
+### Corrigido
+
+* **contatos:** detalhar as descrições da comparação e da busca (TDQS) ([#47](https://github.com/danielsdian/mcp-google-contatos/issues/47)) ([06c1cd8](https://github.com/danielsdian/mcp-google-contatos/commit/06c1cd853b7708167ecdcb5a252073ab97b3f12a))
+
 ## [3.0.2](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.1...v3.0.2) (2026-12-29)
 
 
