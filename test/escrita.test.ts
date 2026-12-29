@@ -377,7 +377,9 @@ describe("servidor com e sem escrita", () => {
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     // Sem escrita, nenhuma descrição pode mandar o agente para uma ferramenta que não existe.
     expect(tools.some((t) => /atualizar_contato_google|criar_contato_google/.test(t.description ?? ""))).toBe(false);
-    expect(tools.find((t) => t.name === "comparar_contatos_erp_google")?.description).toContain("modo só leitura");
+    expect(tools.find((t) => t.name === "comparar_contatos_erp_google")?.description).toContain(
+      "\n\nNão grava nada: este servidor está em modo só leitura",
+    );
   });
 
   it("com escrita, as ferramentas novas saem marcadas como não somente leitura", async () => {
@@ -386,6 +388,7 @@ describe("servidor com e sem escrita", () => {
     expect(tools.atualizar_contato_google.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     expect(tools.criar_contato_google.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(tools.listar_contatos_google.annotations?.readOnlyHint).toBe(true);
+    expect(tools.comparar_contatos_erp_google.description).toContain("\n\nNão grava nada: corrija");
     expect(tools.comparar_contatos_erp_google.description).toContain("atualizar_contato_google");
   });
 });
