@@ -34,9 +34,9 @@ const pessoaErp = z.object({
 
 /** O fim da descrição de comparar muda com a escrita: sem ela, não cita ferramentas que o servidor não registra. */
 const COMPARAR_COM_ESCRITA =
-  " Não grava nada: corrija cada pessoa com atualizar_contato_google ou criar_contato_google, uma por vez. Não há exclusão.";
+  "\n\nNão grava nada: corrija cada pessoa com atualizar_contato_google ou criar_contato_google, uma por vez. Não há exclusão.";
 const COMPARAR_SO_LEITURA =
-  " Não grava nada: este servidor está em modo só leitura, então a correção é feita pelo usuário no próprio Google Contatos.";
+  "\n\nNão grava nada: este servidor está em modo só leitura, então a correção é feita pelo usuário no próprio Google Contatos.";
 
 export function googleContactsTools(client: GoogleContactsClient, escrita?: GoogleContactsWriter): ToolDefinition[] {
   const leitura: ToolDefinition[] = [
