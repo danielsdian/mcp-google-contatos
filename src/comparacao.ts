@@ -104,6 +104,105 @@ function adicionar(mapa: Map<string, ContatoIndexado[]>, chave: string, contato:
   else if (!lista.includes(contato)) lista.push(contato);
 }
 
+type Via = "telefone" | "email" | "nome";
+
+interface Indice {
+  porFinal8: Map<string, ContatoIndexado[]>;
+  porEmail: Map<string, ContatoIndexado[]>;
+  porNome: Map<string, ContatoIndexado[]>;
+}
+
+function montarIndice(contatos: ContatoIndexado[]): Indice {
+  const indice: Indice = { porFinal8: new Map(), porEmail: new Map(), porNome: new Map() };
+  for (const c of contatos) {
+    for (const t of c.telefones) adicionar(indice.porFinal8, t.chave.slice(-8), c);
+    for (const e of c.emails) adicionar(indice.porEmail, e, c);
+    const nome = normalizarNome(c.nome);
+    if (nome) adicionar(indice.porNome, nome, c);
+  }
+  return indice;
+}
+
+/** Contatos que batem com a pessoa, o mais parecido primeiro, por onde foram achados e os avisos. */
+function buscarCandidatos(indice: Indice, nomeErp: string, telefones: Telefone[], emails: string[]) {
+  // Pontua os candidatos: cada telefone ou e-mail em comum vale 1.
+  const pontos = new Map<ContatoIndexado, number>();
+  const via = new Set<Via>();
+  const pontuar = (c: ContatoIndexado, origem: Via) => {
+    pontos.set(c, (pontos.get(c) ?? 0) + 1);
+    via.add(origem);
+  };
+  for (const t of telefones) {
+    // Sem DDD, vale qualquer contato com os mesmos 8 últimos dígitos; com DDD, a chave
+    // completa ou um número do Google que também esteja sem DDD.
+    const mesmoFinal = indice.porFinal8.get(t.chave.slice(-8)) ?? [];
+    for (const c of mesmoFinal) {
+      if (c.telefones.some((ct) => mesmoTelefone(ct, t))) pontuar(c, "telefone");
+    }
+  }
+  for (const e of emails) {
+    for (const c of indice.porEmail.get(e) ?? []) pontuar(c, "email");
+  }
+  const avisos: string[] = [];
+  if (pontos.size === 0) {
+    const mesmoNome = indice.porNome.get(normalizarNome(nomeErp)) ?? [];
+    for (const c of mesmoNome) pontos.set(c, 0);
+    if (mesmoNome.length > 0) {
+      via.add("nome");
+      avisos.push("Achado só pelo nome, sem telefone ou e-mail em comum: confirme se é a mesma pessoa.");
+    }
+  }
+  if (pontos.size > 1) avisos.push("Mais de um contato no Google bate com esta pessoa: pode haver duplicados.");
+  const contatos = [...pontos.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return { contatos, via: [...via], avisos };
+}
+
+/** Compara uma pessoa do ERP com o que há dela na agenda. */
+function compararPessoa(indice: Indice, pessoa: PessoaErp): ItemComparacao {
+  const telefones = telefonesDe(pessoa.telefones ?? []);
+  const emails = [...new Set((pessoa.emails ?? []).map(normalizarEmail).filter((e) => e.includes("@")))];
+  const { contatos, via, avisos } = buscarCandidatos(indice, pessoa.nome, telefones, emails);
+  const erp = { id: pessoa.id, nome: pessoa.nome };
+  const [g, ...outros] = contatos;
+  if (!g) {
+    return {
+      erp,
+      situacao: "ausente_no_google",
+      telefones_faltando_no_google: telefones.map(exibir),
+      emails_faltando_no_google: emails,
+    };
+  }
+
+  const telefonesFaltando = telefones.filter((t) => !g.telefones.some((gt) => mesmoTelefone(gt, t))).map(exibir);
+  const emailsFaltando = emails.filter((e) => !g.emails.includes(e));
+  const item: ItemComparacao = {
+    erp,
+    situacao: "igual",
+    encontrado_por: via,
+    google: { id: g.id, nome: g.nome, telefones: g.telefones.map(exibir), emails: g.emails },
+    outros_contatos_google: outros.map((c) => ({ id: c.id, nome: c.nome })),
+    telefones_faltando_no_google: telefonesFaltando,
+    emails_faltando_no_google: emailsFaltando,
+    telefones_so_no_google: g.telefones.filter((gt) => !telefones.some((t) => mesmoTelefone(gt, t))).map(exibir),
+    emails_so_no_google: g.emails.filter((e) => !emails.includes(e)),
+    avisos,
+  };
+  if (normalizarNome(g.nome) !== normalizarNome(pessoa.nome))
+    item.nome_diferente = { erp: pessoa.nome, google: g.nome };
+
+  const divergente = [
+    item.nome_diferente !== undefined,
+    telefonesFaltando.length > 0,
+    emailsFaltando.length > 0,
+    outros.length > 0,
+    via.includes("nome"),
+  ].includes(true);
+  if (divergente) item.situacao = "divergente";
+  return item;
+}
+
+const CONTADOR = { igual: "iguais", divergente: "divergentes", ausente_no_google: "ausentes_no_google" } as const;
+
 /** Compara cada pessoa do ERP com a agenda do Google. Não grava nada em lugar nenhum. */
 export function compararComErp(
   pessoas: PessoaErp[],
@@ -111,99 +210,14 @@ export function compararComErp(
   opcoes: { incluirIguais?: boolean; agendaLidaInteira?: boolean } = {},
 ): ResultadoComparacao {
   const contatos = agenda.map((p) => indexar(p as PersonLike)).filter((c): c is ContatoIndexado => !!c);
-
-  const porFinal8 = new Map<string, ContatoIndexado[]>();
-  const porEmail = new Map<string, ContatoIndexado[]>();
-  const porNome = new Map<string, ContatoIndexado[]>();
-  for (const c of contatos) {
-    for (const t of c.telefones) {
-      adicionar(porFinal8, t.chave.slice(-8), c);
-    }
-    for (const e of c.emails) adicionar(porEmail, e, c);
-    const nome = normalizarNome(c.nome);
-    if (nome) adicionar(porNome, nome, c);
-  }
-
+  const indice = montarIndice(contatos);
   const itens: ItemComparacao[] = [];
   const resumo = { pessoas_erp: pessoas.length, iguais: 0, divergentes: 0, ausentes_no_google: 0 };
 
   for (const pessoa of pessoas) {
-    const telefones = telefonesDe(pessoa.telefones ?? []);
-    const emails = [...new Set((pessoa.emails ?? []).map(normalizarEmail).filter((e) => e.includes("@")))];
-
-    // Pontua os candidatos: cada telefone ou e-mail em comum vale 1.
-    const pontos = new Map<ContatoIndexado, number>();
-    const via = new Set<"telefone" | "email" | "nome">();
-    for (const t of telefones) {
-      // Sem DDD, vale qualquer contato com os mesmos 8 últimos dígitos; com DDD, a chave
-      // completa ou um número do Google que também esteja sem DDD.
-      const achados = (porFinal8.get(t.chave.slice(-8)) ?? []).filter((c) =>
-        c.telefones.some((ct) => mesmoTelefone(ct, t)),
-      );
-      for (const c of achados) {
-        pontos.set(c, (pontos.get(c) ?? 0) + 1);
-        via.add("telefone");
-      }
-    }
-    for (const e of emails) {
-      for (const c of porEmail.get(e) ?? []) {
-        pontos.set(c, (pontos.get(c) ?? 0) + 1);
-        via.add("email");
-      }
-    }
-    const avisos: string[] = [];
-    if (pontos.size === 0) {
-      const mesmoNome = porNome.get(normalizarNome(pessoa.nome)) ?? [];
-      for (const c of mesmoNome) pontos.set(c, 0);
-      if (mesmoNome.length > 0) {
-        via.add("nome");
-        avisos.push("Achado só pelo nome, sem telefone ou e-mail em comum: confirme se é a mesma pessoa.");
-      }
-    }
-
-    const erp = { id: pessoa.id, nome: pessoa.nome };
-    if (pontos.size === 0) {
-      resumo.ausentes_no_google++;
-      itens.push({
-        erp,
-        situacao: "ausente_no_google",
-        telefones_faltando_no_google: telefones.map(exibir),
-        emails_faltando_no_google: emails,
-      });
-      continue;
-    }
-
-    const candidatos = [...pontos.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
-    const g = candidatos[0];
-    if (candidatos.length > 1) avisos.push("Mais de um contato no Google bate com esta pessoa: pode haver duplicados.");
-
-    const item: ItemComparacao = {
-      erp,
-      situacao: "igual",
-      encontrado_por: [...via],
-      google: { id: g.id, nome: g.nome, telefones: g.telefones.map(exibir), emails: g.emails },
-      outros_contatos_google: candidatos.slice(1).map((c) => ({ id: c.id, nome: c.nome })),
-      telefones_faltando_no_google: telefones
-        .filter((t) => !g.telefones.some((gt) => mesmoTelefone(gt, t)))
-        .map(exibir),
-      emails_faltando_no_google: emails.filter((e) => !g.emails.includes(e)),
-      telefones_so_no_google: g.telefones.filter((gt) => !telefones.some((t) => mesmoTelefone(gt, t))).map(exibir),
-      emails_so_no_google: g.emails.filter((e) => !emails.includes(e)),
-      avisos,
-    };
-    if (normalizarNome(g.nome) !== normalizarNome(pessoa.nome))
-      item.nome_diferente = { erp: pessoa.nome, google: g.nome };
-
-    const divergente =
-      !!item.nome_diferente ||
-      (item.telefones_faltando_no_google?.length ?? 0) > 0 ||
-      (item.emails_faltando_no_google?.length ?? 0) > 0 ||
-      candidatos.length > 1 ||
-      via.has("nome");
-    item.situacao = divergente ? "divergente" : "igual";
-    if (divergente) resumo.divergentes++;
-    else resumo.iguais++;
-    if (divergente || opcoes.incluirIguais) itens.push(item);
+    const item = compararPessoa(indice, pessoa);
+    resumo[CONTADOR[item.situacao]]++;
+    if (item.situacao !== "igual" || opcoes.incluirIguais) itens.push(item);
   }
 
   return {
