@@ -92,6 +92,14 @@ describe("comparação com o ERP: bordas", () => {
     expect(r.itens[0]?.avisos?.join(" ")).toContain("Achado só pelo nome");
   });
 
+  it("a busca pelo nome ignora acentos e maiúsculas", () => {
+    const r = compararComErp(
+      [{ nome: "JOSE ANDRE" }],
+      [{ resourceName: "people/c4", names: [{ displayName: "José André" }] }],
+    );
+    expect(r.itens[0]).toMatchObject({ situacao: "divergente", encontrado_por: ["nome"] });
+  });
+
   it("pessoa igual com os mesmos dados e telefone em 0800 sem e164", () => {
     const agenda = [
       { resourceName: "people/c3", names: [{ displayName: "Central" }], phoneNumbers: [{ value: "0800 123 4567" }] },
