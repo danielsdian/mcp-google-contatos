@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.1...v3.0.2) (2026-12-29)
+
+
+### Corrigido
+
+* **contatos:** detalhar parâmetros nas descrições (TDQS) ([#45](https://github.com/danielsdian/mcp-google-contatos/issues/45)) ([a6a4bcf](https://github.com/danielsdian/mcp-google-contatos/commit/a6a4bcfd21f13d006d74bc533555b7f26c85f69b))
+
 ## [3.0.1](https://github.com/danielsdian/mcp-google-contatos/compare/v3.0.0...v3.0.1) (2026-12-28)
 
 
