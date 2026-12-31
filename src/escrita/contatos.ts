@@ -103,7 +103,7 @@ function emailParaGravar(texto: string): string {
   const local = partes[0] ?? "";
   const dominio = partes[1] ?? "";
   const ponto = dominio.indexOf(".");
-  if (partes.length !== 2 || !local || ponto <= 0 || ponto >= dominio.length - 1 || /\s/.test(e)) {
+  if (partes.length !== 2 || !local || ponto <= 0 || ponto >= dominio.length - 1 || /\s/u.test(e)) {
     throw new ApiError(`"${texto}" não parece um e-mail.`);
   }
   return e;

@@ -110,7 +110,7 @@ export function googleContactsTools(client: GoogleContactsClient, escrita?: Goog
       inputShape: {
         id: z
           .string()
-          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/)
+          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/u)
           .describe('Id no formato "people/c123..."'),
       },
       run: async (a) => simplificarContato(await client.contato(a.id as string)),
@@ -180,7 +180,7 @@ function ferramentasDeEscrita(escrita: GoogleContactsWriter): ToolDefinition[] {
       inputShape: {
         id: z
           .string()
-          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/)
+          .regex(/^people\/[A-Za-z0-9_-]{1,128}$/u)
           .describe('Id do contato ("people/c123...").'),
         nome: z.string().min(1).max(200).optional().describe("Novo nome completo do contato."),
         adicionarTelefones: telefones("Telefones a acrescentar."),

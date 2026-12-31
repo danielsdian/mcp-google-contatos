@@ -31,8 +31,8 @@ describe("cliente do Google: bordas", () => {
       fetchGoogle(() => ({})),
     );
     await expect(c.listarTodos()).resolves.toEqual({ contatos: [], completa: true });
-    expect(() => c.contato("pessoa/1")).toThrow(/resourceName inválido/);
-    expect(() => c.contatoParaEdicao("pessoa/1")).toThrow(/resourceName inválido/);
+    expect(() => c.contato("pessoa/1")).toThrow(/resourceName inválido/u);
+    expect(() => c.contatoParaEdicao("pessoa/1")).toThrow(/resourceName inválido/u);
   });
 
   it("simplificarContato lida com campos vazios e aniversário só com data", () => {
@@ -117,8 +117,8 @@ describe("index: ponto de entrada", () => {
   });
 
   it.each([
-    ["true", /LIGADA/],
-    ["false", /Somente leitura/],
+    ["true", /LIGADA/u],
+    ["false", /Somente leitura/u],
   ])("resume a escrita %s", async (escrita, resumo) => {
     const iniciar = vi.fn();
     vi.doMock("@mcp-imobiliarias/core/entrada.js", () => ({ iniciar }));

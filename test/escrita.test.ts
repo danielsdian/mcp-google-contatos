@@ -67,7 +67,7 @@ describe("atualizar contato", () => {
     });
     // O celular sem o nono dígito já é o mesmo número: não duplica.
     expect((r.avisos as string[]).join(" ")).toContain("já está no contato");
-    expect(r.idPrevia).toMatch(/^\d+\.[A-Za-z0-9_-]{43}$/);
+    expect(r.idPrevia).toMatch(/^\d+\.[A-Za-z0-9_-]{43}$/u);
     const metodos = fetch.mock.calls.filter(([u]) => !u.includes("oauth2")).map(([, i]) => i?.method);
     expect(metodos).toEqual(["GET"]);
     expect(eventos(linhas)).toEqual(["previa"]);
@@ -376,7 +376,7 @@ describe("servidor com e sem escrita", () => {
     expect(tools.map((t) => t.name)).not.toContain("atualizar_contato_google");
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     // Sem escrita, nenhuma descrição pode mandar o agente para uma ferramenta que não existe.
-    expect(tools.some((t) => /atualizar_contato_google|criar_contato_google/.test(t.description ?? ""))).toBe(false);
+    expect(tools.some((t) => /atualizar_contato_google|criar_contato_google/u.test(t.description ?? ""))).toBe(false);
     expect(tools.find((t) => t.name === "comparar_contatos_erp_google")?.description).toContain(
       "\n\nNão grava nada: este servidor está em modo só leitura",
     );

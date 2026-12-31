@@ -49,6 +49,6 @@ describe("GOOGLE_CONTATOS_DESCRICAO", () => {
     const client = new Client({ name: "teste", version: "0.0.0" });
     const [a, b] = InMemoryTransport.createLinkedPair();
     await Promise.all([server.connect(a), client.connect(b)]);
-    expect(client.getInstructions()).toMatch(/^Agenda pessoal\. Agenda do Google Contatos/);
+    expect(client.getInstructions()).toMatch(/^Agenda pessoal\. Agenda do Google Contatos/u);
   });
 });

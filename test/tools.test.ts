@@ -128,7 +128,7 @@ describe("execução das ferramentas do Google", () => {
       resumo?: unknown;
     };
     expect(fetchImpl.mock.calls.filter(([u]) => u.includes("connections"))).toHaveLength(MAX_PAGINAS_AGENDA);
-    expect(JSON.stringify(r).toLowerCase()).toMatch(/agenda|página|parcial|inteira/);
+    expect(JSON.stringify(r).toLowerCase()).toMatch(/agenda|página|parcial|inteira/u);
   });
 
   it("erro do Google propaga como erro da ferramenta, sem o token na mensagem", async () => {
@@ -168,6 +168,6 @@ describe("registro condicional das ferramentas de escrita", () => {
   it("a descrição das ferramentas de escrita exige prévia e aprovação explícita", () => {
     const client = new GoogleContactsClient(CFG, agenda(1));
     const t = googleContactsTools(client, {} as never).filter((x) => x.annotations);
-    for (const x of t) expect(x.description).toMatch(/idPrevia/);
+    for (const x of t) expect(x.description).toMatch(/idPrevia/u);
   });
 });
