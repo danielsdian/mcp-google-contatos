@@ -20,7 +20,7 @@ export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/contacts.readonly";
 export const GOOGLE_SCOPE_ESCRITA = "https://www.googleapis.com/auth/contacts";
 export const PEOPLE_BASE_URL = "https://people.googleapis.com/v1";
 /** Formato do resourceName de um contato: validado antes de entrar no caminho da URL. */
-export const RESOURCE_NAME = /^people\/[A-Za-z0-9_-]{1,128}$/;
+export const RESOURCE_NAME = /^people\/[A-Za-z0-9_-]{1,128}$/u;
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const PEOPLE_URL = PEOPLE_BASE_URL;
 const SERVICE = "O Google Contatos";

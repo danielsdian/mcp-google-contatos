@@ -65,9 +65,9 @@ export interface ResultadoComparacao {
 export function normalizarNome(nome: string): string {
   return nome
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/gu, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^a-z0-9]+/gu, " ")
     .trim();
 }
 

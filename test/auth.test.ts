@@ -55,9 +55,9 @@ describe("google:auth", () => {
 
   it("pede só leitura, com PKCE S256, state e redirecionamento em 127.0.0.1", async () => {
     const { auth, redirect } = await iniciar();
-    expect(auth.searchParams.get("scope")).toMatch(/contacts\.readonly$/);
+    expect(auth.searchParams.get("scope")).toMatch(/contacts\.readonly$/u);
     expect(auth.searchParams.get("code_challenge_method")).toBe("S256");
-    expect(auth.searchParams.get("state")).toMatch(/^[0-9a-f]{32}$/);
+    expect(auth.searchParams.get("state")).toMatch(/^[0-9a-f]{32}$/u);
     expect(auth.searchParams.get("access_type")).toBe("offline");
     expect(redirect.hostname).toBe("127.0.0.1");
     // encerra o servidor temporário
@@ -67,7 +67,7 @@ describe("google:auth", () => {
   it("com --escrita pede o escopo de escrita", async () => {
     process.argv = [...ORIGINAL_ARGV, "--escrita"];
     const { auth, redirect } = await iniciar();
-    expect(auth.searchParams.get("scope")).toMatch(/contacts$/);
+    expect(auth.searchParams.get("scope")).toMatch(/contacts$/u);
     await chamar(`${redirect.origin}/callback?state=errado`);
   });
 
@@ -103,7 +103,7 @@ describe("google:auth", () => {
     const corpo = new URLSearchParams(String(init?.body));
     expect(corpo.get("grant_type")).toBe("authorization_code");
     expect(corpo.get("code")).toBe("cod");
-    expect(corpo.get("code_verifier")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(corpo.get("code_verifier")).toMatch(/^[A-Za-z0-9_-]{43}$/u);
   });
 
   it("sem refresh token na resposta, falha com mensagem e não imprime segredo", async () => {

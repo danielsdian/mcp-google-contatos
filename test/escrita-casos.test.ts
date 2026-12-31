@@ -57,7 +57,7 @@ describe("gravação: respostas do Google", () => {
 
   it("HTTP 400 com etag pede nova prévia", async () => {
     const { promessa } = await gravarCom(() => new Response('{"error":"etag mismatch"}', { status: 400 }));
-    await expect(promessa).rejects.toThrow(/mudou no Google depois da prévia/);
+    await expect(promessa).rejects.toThrow(/mudou no Google depois da prévia/u);
   });
 
   it("HTTP 500 não traz dica", async () => {
@@ -69,7 +69,7 @@ describe("gravação: respostas do Google", () => {
     const vazio = await gravarCom(() => new Response("  "));
     await expect(vazio.promessa).resolves.toMatchObject({ acao: "gravado" });
     const invalido = await gravarCom(() => new Response("<html>"));
-    await expect(invalido.promessa).rejects.toThrow(/não é JSON/);
+    await expect(invalido.promessa).rejects.toThrow(/não é JSON/u);
   });
 });
 
