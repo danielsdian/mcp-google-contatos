@@ -21,7 +21,7 @@ import { GOOGLE_SCOPE, GOOGLE_SCOPE_ESCRITA } from "./client.js";
 
 function sanitizarLog(valor: unknown): string {
   return String(valor ?? "")
-    .replace(/[\r\n\t]/gu, " ")
+    .replaceAll(/[\r\n\t]/gu, " ")
     .trim()
     .slice(0, 200);
 }
@@ -76,7 +76,7 @@ const server = createServer(async (req, res) => {
     console.error("O Google não devolveu refresh token:", detalheErro || "sem detalhes");
     process.exitCode = 1;
   } else {
-    const refreshToken = data.refresh_token.replace(/[\r\n\t]/gu, "").trim();
+    const refreshToken = data.refresh_token.replaceAll(/[\r\n\t]/gu, "").trim();
     res
       .writeHead(200, { "Content-Type": "text/plain; charset=utf-8" })
       .end("Pronto! Pode fechar esta aba e voltar ao terminal.");
